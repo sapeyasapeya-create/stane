@@ -1,0 +1,100 @@
+stane "next"
+module closure
+
+// The caller can propose a target. The host supplies the remaining facts.
+pub type Proposal { caseId: Text, version: Int }
+pub type Approval { caseId: Text, version: Int }
+pub type CaseFacts {
+    caseId: Text, version: Int, open: Bool,
+    unresolved: Int, approval: Option<Approval>
+}
+
+pub type CloseCase { caseId: Text, expectedVersion: Int }
+pub enum Reason {
+    InvalidFacts, WrongCase, StaleVersion, AlreadyClosed,
+    ApprovalMismatch, PendingWork(Int), MissingApproval
+}
+pub enum Decision { Reject(Reason), Hold(Reason), Accept(CloseCase) }
+
+pub fn decide(p: Proposal, facts: CaseFacts) -> Decision {
+    if !nonempty(facts.caseId) || facts.version < 1 || facts.unresolved < 0 {
+        return Decision.Reject(Reason.InvalidFacts)
+    }
+    if p.caseId != facts.caseId { return Decision.Reject(Reason.WrongCase) }
+    if p.version != facts.version { return Decision.Reject(Reason.StaleVersion) }
+    if !facts.open { return Decision.Reject(Reason.AlreadyClosed) }
+
+    let expected = new Approval { caseId: facts.caseId, version: facts.version }
+    if facts.approval != None && facts.approval != Some(expected) {
+        return Decision.Reject(Reason.ApprovalMismatch)
+    }
+    if facts.unresolved > 0 {
+        return Decision.Hold(Reason.PendingWork(facts.unresolved))
+    }
+    if facts.approval == None { return Decision.Hold(Reason.MissingApproval) }
+
+    // The effect is data. Only a separate writer can apply it.
+    return Decision.Accept(new CloseCase {
+        caseId: facts.caseId, expectedVersion: facts.version
+    })
+}
+
+test "a different case or version cannot reuse the review" {
+    let facts = new CaseFacts {
+        caseId: "CASE-0042", version: 7, open: true, unresolved: 0,
+        approval: Some(new Approval { caseId: "CASE-0042", version: 7 })
+    }
+    let other = new Proposal { caseId: "CASE-0043", version: 7 }
+    let old = new Proposal { caseId: "CASE-0042", version: 6 }
+    assert decide(other, facts) == Decision.Reject(Reason.WrongCase)
+    assert decide(old, facts) == Decision.Reject(Reason.StaleVersion)
+}
+
+test "missing approval keeps an otherwise ready case open" {
+    let p = new Proposal { caseId: "CASE-0042", version: 7 }
+    let facts = new CaseFacts {
+        caseId: p.caseId, version: p.version, open: true, unresolved: 0, approval: None
+    }
+    assert decide(p, facts) == Decision.Hold(Reason.MissingApproval)
+}
+
+test "even an approved case must wait for outstanding tasks" {
+    let p = new Proposal { caseId: "CASE-0042", version: 7 }
+    let facts = new CaseFacts {
+        caseId: p.caseId, version: p.version, open: true, unresolved: 2,
+        approval: Some(new Approval { caseId: p.caseId, version: p.version })
+    }
+    assert decide(p, facts) == Decision.Hold(Reason.PendingWork(2))
+}
+
+test "a recorded approval must match the exact case and version" {
+    let p = new Proposal { caseId: "CASE-0042", version: 7 }
+    let other = new CaseFacts {
+        caseId: p.caseId, version: p.version, open: true, unresolved: 0,
+        approval: Some(new Approval { caseId: "CASE-0043", version: 7 })
+    }
+    let old = new CaseFacts {
+        caseId: p.caseId, version: p.version, open: true, unresolved: 0,
+        approval: Some(new Approval { caseId: "CASE-0042", version: 6 })
+    }
+    assert decide(p, other) == Decision.Reject(Reason.ApprovalMismatch)
+    assert decide(p, old) == Decision.Reject(Reason.ApprovalMismatch)
+}
+
+test "a closed case cannot be closed again" {
+    let p = new Proposal { caseId: "CASE-0042", version: 7 }
+    let facts = new CaseFacts {
+        caseId: p.caseId, version: p.version, open: false, unresolved: 0,
+        approval: Some(new Approval { caseId: p.caseId, version: p.version })
+    }
+    assert decide(p, facts) == Decision.Reject(Reason.AlreadyClosed)
+}
+
+test "negative counts cannot pass as a cleared queue" {
+    let p = new Proposal { caseId: "CASE-0042", version: 7 }
+    let facts = new CaseFacts {
+        caseId: p.caseId, version: p.version, open: true, unresolved: -1,
+        approval: Some(new Approval { caseId: p.caseId, version: p.version })
+    }
+    assert decide(p, facts) == Decision.Reject(Reason.InvalidFacts)
+}

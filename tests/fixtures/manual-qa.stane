@@ -1,0 +1,19 @@
+// The caller supplies a selected excerpt and a question as a single input.
+// No filesystem or retrieval capability is requested.
+stane "0.1"
+
+agent ManualReader {
+    model local("manual-reader:demo")
+    skill "demo/manual-qa"
+    allow { infer }
+    deny { create }
+    budget { calls 1 time 120s input 16384 output 2048 }
+}
+
+task AnswerFromExcerpt(request: Text) -> Text {
+    delegate ManualReader
+    requires nonempty(request) && bytes(request) <= 8192
+    let answer = ask(request)
+    ensures nonempty(answer)
+    return answer
+}

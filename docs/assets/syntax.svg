@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1200" width="1680" height="1200" role="img" aria-labelledby="title desc">
+<title id="title">Stane syntax · One penny over the ledger</title>
+<desc id="desc">The invoice guard imports MatchLedger. Its amount must fall between 1 and 500000 pence and match recordedPence. An approved request for 18451 against 18450 is rejected.</desc>
+<defs>
+<linearGradient id="base" x1="0" y1="0" x2="1" y2=".65"><stop stop-color="#080c17"/><stop offset="1" stop-color="#11192b"/></linearGradient>
+<style>
+text{font-family:'Segoe UI',Arial,sans-serif;fill:#f6f8ff}
+.mono,.ln,.code,.caps{font-family:'Cascadia Mono',Consolas,'Liberation Mono',monospace}
+.caps{font-size:18px;font-weight:600;letter-spacing:2.2px}
+.code{font-size:21px}
+.ln{fill:#7889a5;font-size:17px;text-anchor:end}
+.rule{stroke:#303a52;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1680" height="1200" fill="url(#base)"/>
+<g transform="translate(47 28) scale(.103)">
+<path fill="#cdd3df" d="M59 396 143 202 472 0 517 46 435 253Z"/>
+<path fill="#fff" d="M435 253 517 46 547 544 121 435Z M62 451 547 544 34 750 69 583Z M547 544 585 877 461 877Z"/>
+<path fill="#cdd3df" d="M547 544 461 877 0 877Z"/>
+</g>
+<text x="140" y="58" class="caps" style="font-size:18px;fill:#aab8cf;font-weight:600" >STANE   /   LANGUAGE GUIDE</text>
+<text x="138" y="114" class="" style="font-size:49px;fill:#ffffff;font-weight:650" >One penny over the ledger</text>
+<text x="1630" y="62" class="caps" style="font-size:18px;fill:#aab8cf;font-weight:600" text-anchor="end">GUARDS    /    01</text>
+<text x="1630" y="108" class="" style="font-size:25px;fill:#dbe3f4;font-weight:450" text-anchor="end">A valid range still needs a matching fact.</text>
+<rect x="44" y="160" width="774" height="562" rx="20" fill="#101827" stroke="#303b53" stroke-width="1.5"/>
+<text x="71" y="205" class="mono" style="font-size:20px;fill:#77e3ca;font-weight:500" >01</text>
+<text x="122" y="206" class="mono" style="font-size:27px;fill:#ffffff;font-weight:650" >finance.stane</text>
+<text x="790" y="204" class="caps" style="font-size:16px;fill:#aab8cf;font-weight:600" text-anchor="end">SHARED LIBRARY</text>
+<path class="rule" d="M44 230H818"/>
+<rect x="838" y="160" width="798" height="562" rx="20" fill="#101827" stroke="#303b53" stroke-width="1.5"/>
+<text x="865" y="205" class="mono" style="font-size:20px;fill:#95bdff;font-weight:500" >02</text>
+<text x="916" y="206" class="mono" style="font-size:27px;fill:#ffffff;font-weight:650" >invoice.stane</text>
+<text x="1608" y="204" class="caps" style="font-size:16px;fill:#aab8cf;font-weight:600" text-anchor="end">APPLICATION</text>
+<path class="rule" d="M838 230H1636"/>
+<rect x="44" y="746" width="980" height="344" rx="20" fill="#101827" stroke="#303b53" stroke-width="1.5"/>
+<text x="71" y="791" class="mono" style="font-size:20px;fill:#cdacff;font-weight:500" >03</text>
+<text x="122" y="792" class="mono" style="font-size:27px;fill:#ffffff;font-weight:650" >invoice.stane</text>
+<text x="996" y="790" class="caps" style="font-size:16px;fill:#aab8cf;font-weight:600" text-anchor="end">SCENARIO</text>
+<path class="rule" d="M44 816H1024"/>
+<text x="90" y="269" class="ln">02</text>
+<text class="code" xml:space="preserve" x="110" y="269" data-line="finance-2"><tspan fill="#cdacff">module</tspan> finance</text>
+<text x="90" y="317.6" class="ln">05</text>
+<text class="code" xml:space="preserve" x="110" y="317.6" data-line="finance-5"><tspan fill="#cdacff">pub</tspan> <tspan fill="#cdacff">constraint</tspan> <tspan fill="#77e3ca">InvoiceAmount</tspan> {</text>
+<text x="90" y="347.6" class="ln">06</text>
+<text class="code" xml:space="preserve" x="110" y="347.6" data-line="finance-6">    <tspan fill="#cdacff">minimum</tspan> <tspan fill="#ffd59a">1</tspan></text>
+<text x="90" y="377.6" class="ln">07</text>
+<text class="code" xml:space="preserve" x="110" y="377.6" data-line="finance-7">    <tspan fill="#cdacff">maximum</tspan> <tspan fill="#ffd59a">500000</tspan></text>
+<rect x="55" y="384.6" width="752" height="31" rx="5" fill="#1c3245" stroke="none" stroke-width="1.5"/>
+<rect x="55" y="384.6" width="4" height="31" rx="2" fill="#77e3ca" stroke="none" stroke-width="1.5"/>
+<text x="90" y="407.6" class="ln">08</text>
+<text class="code" xml:space="preserve" x="110" y="407.6" data-line="finance-8">    <tspan fill="#cdacff">must</tspan> <tspan fill="#cdacff">equal</tspan> recordedPence</text>
+<text x="90" y="437.6" class="ln">09</text>
+<text class="code" xml:space="preserve" x="110" y="437.6" data-line="finance-9">}</text>
+<text x="90" y="486.20000000000005" class="ln">12</text>
+<text class="code" xml:space="preserve" x="110" y="486.20000000000005" data-line="finance-12"><tspan fill="#cdacff">pub</tspan> <tspan fill="#cdacff">guard</tspan> <tspan fill="#77e3ca">MatchLedger</tspan> {</text>
+<text x="90" y="516.2" class="ln">13</text>
+<text class="code" xml:space="preserve" x="110" y="516.2" data-line="finance-13">    <tspan fill="#cdacff">request</tspan> { proposedPence: <tspan fill="#95bdff">Int</tspan> }</text>
+<text x="90" y="546.2" class="ln">14</text>
+<text class="code" xml:space="preserve" x="110" y="546.2" data-line="finance-14">    <tspan fill="#cdacff">facts</tspan> { recordedPence: <tspan fill="#95bdff">Int</tspan>, duplicate: <tspan fill="#95bdff">Bool</tspan> }</text>
+<text x="90" y="594.8000000000001" class="ln">16</text>
+<text class="code" xml:space="preserve" x="110" y="594.8000000000001" data-line="finance-16">    <tspan fill="#cdacff">require</tspan> <tspan fill="#cdacff">not</tspan> duplicate <tspan fill="#cdacff">else</tspan> <tspan fill="#ff9e9b">Reject</tspan>(<tspan fill="#95bdff">Duplicate</tspan>)</text>
+<rect x="55" y="601.8000000000001" width="752" height="31" rx="5" fill="#1c3245" stroke="none" stroke-width="1.5"/>
+<rect x="55" y="601.8000000000001" width="4" height="31" rx="2" fill="#77e3ca" stroke="none" stroke-width="1.5"/>
+<text x="90" y="624.8000000000001" class="ln">17</text>
+<text class="code" xml:space="preserve" x="110" y="624.8000000000001" data-line="finance-17">    <tspan fill="#cdacff">require</tspan> proposedPence <tspan fill="#cdacff">satisfies</tspan> <tspan fill="#77e3ca">InvoiceAmount</tspan></text>
+<text x="90" y="654.8000000000001" class="ln">18</text>
+<text class="code" xml:space="preserve" x="110" y="654.8000000000001" data-line="finance-18">        <tspan fill="#cdacff">else</tspan> <tspan fill="#ff9e9b">Reject</tspan>(<tspan fill="#ff9e9b">InvalidAmount</tspan>)</text>
+<text x="90" y="684.8000000000001" class="ln">19</text>
+<text class="code" xml:space="preserve" x="110" y="684.8000000000001" data-line="finance-19">}</text>
+<rect x="849" y="246" width="776" height="31" rx="5" fill="#1c3245" stroke="none" stroke-width="1.5"/>
+<rect x="849" y="246" width="4" height="31" rx="2" fill="#95bdff" stroke="none" stroke-width="1.5"/>
+<text x="884" y="269" class="ln">02</text>
+<text class="code" xml:space="preserve" x="904" y="269" data-line="invoice-2"><tspan fill="#cdacff">import</tspan> finance::{<tspan fill="#77e3ca">MatchLedger</tspan>}</text>
+<text x="884" y="319.22" class="ln">04</text>
+<text class="code" xml:space="preserve" x="904" y="319.22" data-line="invoice-4"><tspan fill="#cdacff">type</tspan> <tspan fill="#95bdff">Args</tspan> { proposedPence: <tspan fill="#95bdff">Int</tspan> }</text>
+<text x="884" y="350.22" class="ln">05</text>
+<text class="code" xml:space="preserve" x="904" y="350.22" data-line="invoice-5"><tspan fill="#cdacff">type</tspan> <tspan fill="#95bdff">Facts</tspan> { recordedPence: <tspan fill="#95bdff">Int</tspan>, duplicate: <tspan fill="#95bdff">Bool</tspan> }</text>
+<text x="884" y="381.22" class="ln">06</text>
+<text class="code" xml:space="preserve" x="904" y="381.22" data-line="invoice-6"><tspan fill="#cdacff">enum</tspan> <tspan fill="#95bdff">Reason</tspan> { <tspan fill="#95bdff">Duplicate</tspan>, <tspan fill="#ff9e9b">InvalidAmount</tspan>, <tspan fill="#95bdff">NeedsApproval</tspan> }</text>
+<text x="884" y="431.44000000000005" class="ln">08</text>
+<text class="code" xml:space="preserve" x="904" y="431.44000000000005" data-line="invoice-8"><tspan fill="#cdacff">guard</tspan> <tspan fill="#77e3ca">ReviewInvoice</tspan>(<tspan fill="#cdacff">request</tspan>: <tspan fill="#95bdff">Args</tspan>) {</text>
+<text x="884" y="462.44000000000005" class="ln">09</text>
+<text class="code" xml:space="preserve" x="904" y="462.44000000000005" data-line="invoice-9">    <tspan fill="#cdacff">facts</tspan> ledger: <tspan fill="#95bdff">Facts</tspan> <tspan fill="#cdacff">from</tspan> <tspan fill="#95bdff">FinanceRegister</tspan></text>
+<rect x="849" y="470.44000000000005" width="776" height="31" rx="5" fill="#1c3245" stroke="none" stroke-width="1.5"/>
+<rect x="849" y="470.44000000000005" width="4" height="31" rx="2" fill="#95bdff" stroke="none" stroke-width="1.5"/>
+<text x="884" y="493.44000000000005" class="ln">10</text>
+<text class="code" xml:space="preserve" x="904" y="493.44000000000005" data-line="invoice-10">    <tspan fill="#cdacff">use</tspan> <tspan fill="#77e3ca">MatchLedger</tspan></text>
+<text x="884" y="524.44" class="ln">11</text>
+<text class="code" xml:space="preserve" x="904" y="524.44" data-line="invoice-11">    <tspan fill="#cdacff">hold</tspan> <tspan fill="#cdacff">if</tspan> <tspan fill="#cdacff">not</tspan> <tspan fill="#cdacff">approved</tspan> { <tspan fill="#cdacff">reason</tspan> <tspan fill="#95bdff">NeedsApproval</tspan> }</text>
+<text x="884" y="555.44" class="ln">12</text>
+<text class="code" xml:space="preserve" x="904" y="555.44" data-line="invoice-12">    <tspan fill="#cdacff">permit</tspan> <tspan fill="#95bdff">QueueReview</tspan> <tspan fill="#cdacff">on</tspan> localQueue <tspan fill="#cdacff">once</tspan> <tspan fill="#cdacff">expires</tspan> <tspan fill="#ffd59a">60s</tspan></text>
+<text x="884" y="586.44" class="ln">13</text>
+<text class="code" xml:space="preserve" x="904" y="586.44" data-line="invoice-13">    <tspan fill="#cdacff">audit</tspan> <tspan fill="#95bdff">DecisionRecord</tspan></text>
+<text x="884" y="617.44" class="ln">14</text>
+<text class="code" xml:space="preserve" x="904" y="617.44" data-line="invoice-14">}</text>
+<path class="rule" d="M865 666H1608"/>
+<text x="868" y="702" class="" style="font-size:21px;fill:#aab8cf;font-weight:400" >One local action. One approval. Expires in 60 seconds.</text>
+<text x="90" y="860" class="ln">16</text>
+<text class="code" xml:space="preserve" x="110" y="860" data-line="invoice-16"><tspan fill="#cdacff">scenario</tspan> <tspan fill="#9be5be">"One penny over the ledger"</tspan> {</text>
+<text x="90" y="897" class="ln">17</text>
+<text class="code" xml:space="preserve" x="110" y="897" data-line="invoice-17">    <tspan fill="#cdacff">request</tspan> <tspan fill="#cdacff">new</tspan> <tspan fill="#95bdff">Args</tspan> { proposedPence: <tspan fill="#ffd59a">18451</tspan> }</text>
+<text x="90" y="934" class="ln">18</text>
+<text class="code" xml:space="preserve" x="110" y="934" data-line="invoice-18">    <tspan fill="#cdacff">facts</tspan> <tspan fill="#cdacff">new</tspan> <tspan fill="#95bdff">Facts</tspan> { recordedPence: <tspan fill="#ffd59a">18450</tspan>, duplicate: <tspan fill="#95bdff">false</tspan> }</text>
+<text x="90" y="971" class="ln">19</text>
+<text class="code" xml:space="preserve" x="110" y="971" data-line="invoice-19">    <tspan fill="#cdacff">approved</tspan> <tspan fill="#95bdff">true</tspan></text>
+<rect x="55" y="985" width="958" height="31" rx="5" fill="#382536" stroke="none" stroke-width="1.5"/>
+<rect x="55" y="985" width="4" height="31" rx="2" fill="#ff9e9b" stroke="none" stroke-width="1.5"/>
+<text x="90" y="1008" class="ln">20</text>
+<text class="code" xml:space="preserve" x="110" y="1008" data-line="invoice-20">    <tspan fill="#cdacff">expect</tspan> <tspan fill="#ff9e9b">Reject</tspan>(<tspan fill="#ff9e9b">InvalidAmount</tspan>)</text>
+<text x="90" y="1045" class="ln">21</text>
+<text class="code" xml:space="preserve" x="110" y="1045" data-line="invoice-21">}</text>
+<rect x="1044" y="746" width="592" height="344" rx="20" fill="#181a29" stroke="#433247" stroke-width="1.5"/>
+<text x="1078" y="794" class="caps" style="font-size:17px;fill:#aab8cf;font-weight:600" >DECISION</text>
+<text x="1603" y="794" class="caps" style="font-size:17px;fill:#ff9e9b;font-weight:600" text-anchor="end">NO WRITE</text>
+<text x="1078" y="857" class="mono" style="font-size:35px;fill:#ff9e9b;font-weight:650" >Reject(InvalidAmount)</text>
+<path class="rule" d="M1078 886H1602"/>
+<text x="1078" y="931" class="" style="font-size:24px;fill:#aab8cf;font-weight:400" >Agent proposal</text>
+<text x="1602" y="931" class="mono" style="font-size:27px;fill:#ffffff;font-weight:600" text-anchor="end">£184.51</text>
+<text x="1078" y="979" class="" style="font-size:24px;fill:#aab8cf;font-weight:400" >Trusted ledger</text>
+<text x="1602" y="979" class="mono" style="font-size:27px;fill:#ffffff;font-weight:600" text-anchor="end">£184.50</text>
+<path class="rule" d="M1078 1004H1602"/>
+<text x="1078" y="1053" class="" style="font-size:23px;fill:#aab8cf;font-weight:400" >Difference</text>
+<text x="1602" y="1053" class="mono" style="font-size:28px;fill:#ff9e9b;font-weight:600" text-anchor="end">+£0.01</text>
+<text x="48" y="1157" class="caps" style="font-size:17px;fill:#77e3ca;font-weight:600" >RUN</text>
+<text x="119" y="1157" class="mono" style="font-size:24px;fill:#ffffff;font-weight:500" >stane scenario examples/controls/invoice.stane</text>
+<text x="1631" y="1157" class="" style="font-size:21px;fill:#aab8cf;font-weight:400" text-anchor="end">Amounts in the code are in pence.</text>
+</svg>

@@ -1,0 +1,1 @@
+new Poll { votes: 9, closed: true, includesNames: false }

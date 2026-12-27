@@ -1,0 +1,86 @@
+name: Stane
+on:
+  push:
+    branches: [main, 'milestone/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  source-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the Gitleaks release
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive=gitleaks_8.30.1_linux_x64.tar.gz
+          digest=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          curl -fsSL --retry 3 "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/$archive" -o "$archive"
+          echo "$digest  $archive" | sha256sum -c -
+          tar -xzf "$archive" gitleaks
+      - name: Scan tracked history and the checked-out files
+        run: |
+          git rev-list --count --all
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact=100 --ignore-gitleaks-allow --log-opts="--all --full-history" .
+          "$RUNNER_TEMP/gitleaks" dir --no-banner --redact=100 --ignore-gitleaks-allow .
+
+  language:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        rust: ['1.89.0', stable]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Select the Rust toolchain
+        run: rustup toolchain install ${{ matrix.rust }} --profile minimal
+      - name: Run the compiler, runtime, CLI and documentation tests
+        env:
+          RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+        run: |
+          cargo test --locked --offline
+          cargo run --quiet --locked --offline -- scenario examples/controls
+          cargo run --quiet --locked --offline -- scenario tests/fixtures/applications/{invoices,repairs,releases}/main.stane
+          cargo run --quiet --locked --offline -- scenario tests/fixtures/source.stane
+
+  review:
+    needs: [source-review, language]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Rehearse the release decision on the tested source archive
+        env:
+          SCANNED: ${{ needs.source-review.result == 'success' }}
+          CHECKED: ${{ needs.language.result == 'success' }}
+        run: |
+          set -eo pipefail
+          git archive --format=tar --mtime="$(git show -s --format=%cI HEAD)" --prefix=stane/ 'HEAD^{tree}' | gzip -n > "$RUNNER_TEMP/stane.tar.gz"
+          cd "$RUNNER_TEMP"
+          sha256sum stane.tar.gz > SHA256SUMS
+          tested=$(cut -d ' ' -f1 SHA256SUMS)
+          tar -xzf stane.tar.gz
+          cd stane
+          test ! -e .git
+          test -s LICENSE-MIT
+          test -s LICENSE-APACHE
+          cargo test --locked --offline --test control_guides --test applications
+          candidate=$(sha256sum ../stane.tar.gz | cut -d ' ' -f1)
+          printf 'new Proposal { args: new Args { archiveHash: "%s" }, facts: new Facts { scanned: %s, checksPassed: %s, testedHash: "%s" }, approved: false }\n' \
+            "$candidate" "$SCANNED" "$CHECKED" "$tested" > "$RUNNER_TEMP/proposal.txt"
+          decision=$(cargo run --quiet --locked --offline -- eval tests/fixtures/source.stane ReviewSource "$RUNNER_TEMP/proposal.txt")
+          echo "$decision"
+          test "$decision" = 'Decision.Hold(Reason.NeedsReview)'
+          cd ..
+          sha256sum -c SHA256SUMS

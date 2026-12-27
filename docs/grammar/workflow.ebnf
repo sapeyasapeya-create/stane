@@ -1,0 +1,10 @@
+program     = "stane" STR "workflow" ID "(" ID ":" "Referral" ")" "->" "Receipt" "{"
+              "policy" ID agent agent { agent } tool budget
+              proposal review { review } perform "return" ID "}" EOF ;
+agent       = "agent" ID "=" "local" "(" STR ")" ;
+tool        = "tool" ID "=" "managed" "(" STR ")" ;
+budget      = "budget" "{" "calls" UINT "input" UINT "output" UINT "}" ;
+proposal    = "let" ID "=" "ask" ID "<" "Proposal" ">" "(" ID ")" ;
+review      = "let" ID "=" "ask" ID "<" "Review" ">" "(" ID ")"
+              "assert" "accepted" "(" ID ")" ;
+perform     = "let" ID "=" "perform" ID "(" ID ")" ;

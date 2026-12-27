@@ -1,0 +1,35 @@
+stane "next"
+
+// Check the size of a proposed batch.
+type Batch { items: List<Text> }
+type Request { batch: Batch, cap: Option<Int> }
+enum Problem { NoLimit, TooMany(Int) }
+
+fn check(r: Request) -> Result<Int, Problem> {
+    let size = len(r.batch.items)
+    match r.cap {
+        None => { return Err(Problem.NoLimit) }
+        Some(limit) => {
+            if size > limit {
+                return Err(Problem.TooMany(size))
+            }
+            return Ok(size)
+        }
+    }
+}
+
+test "the maximum is inclusive" {
+    let batch = new Batch { items: ["a", "b"] }
+    let request = new Request { batch: batch, cap: Some(2) }
+    assert check(request) == Ok(2)
+}
+
+test "a missing limit cannot grant unlimited access" {
+    let request = new Request { batch: new Batch { items: [] }, cap: None }
+    assert check(request) == Err(Problem.NoLimit)
+}
+
+test "the failure carries the actual size" {
+    let batch = new Batch { items: ["a", "b", "c"] }
+    assert check(new Request { batch: batch, cap: Some(2) }) == Err(Problem.TooMany(3))
+}

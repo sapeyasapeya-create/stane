@@ -1,0 +1,39 @@
+stane "next"
+
+application ProcessInvoice {
+    task ReadInvoice from "read.stane"
+    guard ReviewInvoice from "guard.stane"
+    allow { QueueReview }
+
+    let proposal = run ReadInvoice(input)
+    let decision = evaluate ReviewInvoice(proposal)
+    match decision {
+        Apply(permit) => { return perform QueueReview(proposal) using permit }
+        Hold(reason) => { return Hold(reason) }
+        Reject(reason) => { return Reject(reason) }
+    }
+}
+
+scenario "Queue a matching invoice for review" {
+    facts new Facts { recordedPence: 18450, duplicate: false }
+    approved true
+    expect Apply(QueueReview)
+}
+
+scenario "The ledger is one penny lower" {
+    facts new Facts { recordedPence: 18449, duplicate: false }
+    approved true
+    expect Reject(InvalidAmount)
+}
+
+scenario "Approval withdrawn" {
+    facts new Facts { recordedPence: 18450, duplicate: false }
+    approved false
+    expect Hold(NeedsApproval)
+}
+
+scenario "The first failed check still wins" {
+    facts new Facts { recordedPence: 18449, duplicate: true }
+    approved false
+    expect Reject(Duplicate)
+}

@@ -1,0 +1,176 @@
+program     = "stane" STR ( library | application | agentTask | guardFile | linkedApp ) EOF ;
+library     = "module" path { import } libraryItem { libraryItem } ;
+libraryItem = [ "pub" ] ( record | enumeration | function | constraint ) | libraryGuard | test ;
+application = { import } { definition } entry { definition | entry } ;
+path        = segment { ":" ":" segment } ;
+segment     = LOWER_NAME ;
+import      = "import" path ":" ":" "{" ID { "," ID } "}" ;
+definition  = record | enumeration | constraint | agent | tool ;
+entry       = function | pureFlow | managedFlow | test ;
+parameters  = "<" ID { "," ID } ">" ;
+arguments   = "<" ty { "," ty } ">" ;
+record      = "type" ID [ parameters ] "{" field { "," field } "}" ;
+field       = [ "sensitive" ] ID ":" ty ;
+enumeration = "enum" ID "{" case { "," case } [ "," ] "}" ;
+case        = ID [ "(" ty ")" ] ;
+scalar      = "Text" | "Int" | "Bool" ;
+enumName    = ID ;
+recordName  = ID ;
+ty          = scalar | ID [ arguments ] | option | result | "List" "<" ty ">" ;
+option      = "Option" "<" ty ">" ;
+result      = "Result" "<" ty "," ty ">" ;
+tag         = enumName "." ID | "Some" | "None" | "Ok" | "Err" ;
+pattern     = tag [ "(" ID ")" ] ;
+
+function    = "fn" ID "(" [ param { "," param } ] ")" "->" ty block ;
+param       = ID ":" ty ;
+signature   = ID "(" ID ":" recordName ")" "->" ;
+pureFlow    = "workflow" signature enumName block ;
+block       = "{" { local | update | borrow | release | loop | check | branch | exhaustive | ret } "}" ;
+local       = ( "let" | "var" ) ID [ ":" ty ] "=" expr ;
+update      = "set" ID "=" expr ;
+loop        = "for" ID "in" expr "limit" UINT block ;
+check       = "assert" expr ;
+branch      = "if" expr block [ "else" ( branch | block ) ] ;
+exhaustive  = "match" expr "{" arm { arm } "}" ;
+arm         = pattern "=>" block [ "," ] ;
+ret         = "return" expr ;
+
+test        = "test" STR testBlock ;
+testBlock   = "{" { local | update | borrow | release | testLoop | check | testBranch | testMatch } "}" ;
+testLoop    = "for" ID "in" expr "limit" UINT testBlock ;
+testBranch  = "if" expr testBlock [ "else" ( testBranch | testBlock ) ] ;
+testMatch   = "match" expr "{" testArm { testArm } "}" ;
+testArm     = pattern "=>" testBlock [ "," ] ;
+
+agent       = "agent" signature recordName "{" "return" make "}" ;
+tool        = "tool" signature "Receipt" "=" "managed" "(" STR ")"
+              "key" ID "category" ID [ "{" toolRule { toolRule } "}" ] ;
+toolRule    = "requires" expr ;
+managedFlow = "workflow" signature "Receipt" "{" "policy" ID
+              "allow" "{" right { "," right } "}" budget
+              { bind | check } perform "return" ID "}" ;
+right       = ID [ "." "ask" ] ;
+budget      = "budget" "{" "calls" UINT "input" UINT "output" UINT "}" ;
+bind        = "let" ID "=" ( ask | expr ) ;
+ask         = "ask" ID "<" recordName ">" "(" ID ")" ;
+perform     = "let" ID "=" "perform" ID "(" ID ")" ;
+
+(* Nonempty, unique clauses. Only a guard can use a fact-bound constraint. *)
+constraint  = "constraint" ID "{" clause { clause } "}" ;
+clause      = "minimum" bound | "maximum" bound | "must" "equal" ID ;
+libraryGuard = "pub" "guard" ID "{" origins requirement { requirement } "}" ;
+origins     = "request" fields [ "facts" fields ] | "facts" fields ;
+fields      = "{" ID ":" scalar { "," ID ":" scalar } "}" ;
+requirement = "require" expr otherwise ;
+
+(* An application guard needs scalar Args and Facts records and a Reason enum
+   with no payloads. It defines Proposal, Operation and Decision for tests. *)
+guardFile   = { import } { record | enumeration | function | constraint | test }
+              guard { test | scenario } ;
+scenario    = "scenario" STR "{" "request" data "facts" data "approved" boolean
+              [ "passed" boolean ] "expect" outcome "(" ID ")" "}" ;
+boolean     = "true" | "false" ;
+outcome     = "Apply" | "Hold" | "Reject" ;
+(* Only a guard with a sensitive check includes passed. Use literal Args and
+   Facts records with the sensitive slot omitted. A projected record can be empty. *)
+guard       = "guard" ID "(" ID ":" "Args" ")" "{"
+              "facts" ID ":" "Facts" "from" ID
+              ( directWrite | loanWrite ) "once" "expires" DUR
+              "audit" "DecisionRecord" "}" ;
+directWrite = { rule } [ screening ] "permit" ID "on" ID ;
+loanWrite   = "let" ID "=" "validate" "(" ID ")"
+              { rule | borrow | release } [ screening ]
+              "acquire" ID "as" ID "perform" ID "on" ID "using" ID ;
+(* In a pure block, borrow a local value and release the view on all exits.
+   In a guard, borrow the validation and release the view before acquire. *)
+borrow      = "borrow" ID "as" ID ;
+release     = "release" ID ;
+rule        = requirement | "use" ID
+            | "hold" "if" expr "{" "reason" ID "}" ;
+otherwise   = "else" ( "Hold" | "Reject" ) "(" ID ")" ;
+(* Require at least one rule or screening. Reasons name declared cases.
+   Validate the request, borrow from its owner and release every reader
+   before acquiring the one writer used by perform. DUR is 1s through 300s. *)
+
+(* In a guard, one sensitive Int at most, paired with exactly one screening of that
+   field. All other Args and Facts fields must then be Bool. Bounds are
+   inclusive and leave at least two Int values on each outcome. The purpose is a
+   nonblank single line of at most 160 UTF-8 bytes. *)
+(* Outside guards a sensitive field is metadata only. A sensitive guard
+   must precede functions and tests and omit the marked slot from literals. *)
+screening   = "check" ID range "once" "for" STR otherwise ;
+range       = "within" bound "to" bound
+            | "is" "at" ( "least" | "most" ) bound ;
+bound       = [ "-" ] UINT ;
+
+expr        = conjunction { ( "||" | "or" ) conjunction } ;
+conjunction = negation { ( "&&" | "and" ) negation } ;
+negation    = "not" negation | relation ;
+relation    = sum [ comparison sum | "satisfies" ID ] ;
+comparison  = "==" | "!=" | "<" | "<=" | ">" | ">="
+            | "is" [ "not" | "above" | "below" | "at" ( "least" | "most" ) ] ;
+(* The longest complete infix phrase wins. Comparisons cannot be chained. *)
+sum         = product { ( "+" | "-" ) product } ;
+product     = unary { ( "*" | "/" | "%" ) unary } ;
+unary       = ( "!" | "-" ) unary | atom { "." ID } ;
+atom        = STR | UINT | "true" | "false" | ID [ args ] | tag [ "(" expr ")" ]
+            | "(" expr ")" | make | list | recovery ;
+recovery    = "recover" "(" expr "," expr ")" ;
+list        = "[" [ expr { "," expr } ] "]" ;
+args        = "(" [ expr { "," expr } ] ")" ;
+make        = "new" recordName [ arguments ] "{" value { "," value } "}" ;
+value       = ID ":" expr ;
+primitive   = STR | [ "-" ] UINT | "true" | "false" ;
+literal     = primitive | tag [ "(" item ")" ] ;
+
+input       = data EOF ;
+data        = "new" recordName "{" [ pair { "," pair } ] "}" ;
+pair        = ID ":" item ;
+approvals   = approval { approval } EOF ;
+approval    = "approve" ID ID data "review" STR ;
+eval        = [ item ] EOF ;
+item        = data | literal | dataList ;
+dataList    = "[" [ item { "," item } ] "]" ;
+
+agentTask   = { import } { record | enumeration | function | constraint } binding { binding }
+              { "child" taskBody } "task" taskBody [ mock ] ;
+taskBody    = ID "(" param ")" "->" ty "{" "allow" "{"
+              permission { "," permission } "}" budget
+              taskBlock "}" ;
+taskBlock   = { request } ( "return" apply | taskIf | taskMatch ) ;
+taskIf      = "if" ( ID | apply ) "{" taskBlock "}" "else" "{" taskBlock "}" ;
+taskMatch   = "match" ID "{" taskArm { taskArm } "}" ;
+taskArm     = pattern "=>" "{" taskBlock "}" [ "," ] ;
+binding     = "agent" ID "(" ty ")" "->" ty ;
+permission  = ID "." ( "ask" | "delegate" ) ;
+request     = "let" ID "=" ( inquiry | delegation ) [ "assert" apply ] ;
+inquiry     = "ask" ID "<" ty ">" "(" ID ")" ;
+delegation  = "delegate" ID "<" ty ">" "(" ( ID | apply ) ")" ;
+(* Each child belongs to exactly one later caller. The optional pure unary
+   projection consumes the latest value. Mock replies follow actual asks
+   in depth-first order, without separate replies for child returns. *)
+apply       = ID "(" ID ")" ;
+mock        = "mock" ID "(" item ")" "{" [ reply { "," reply } ] "}" ;
+reply       = ID "=>" item ;
+
+(* The root entry links sibling files. Names, action and proposal type must
+   agree with the checked components. Repeated ID references are bindings. *)
+linkedApp   = "application" ID "{"
+              "task" ID "from" STR "guard" ID "from" STR
+              "allow" "{" ID "}"
+              "let" ID "=" "run" ID "(" "input" ")"
+              "let" ID "=" "evaluate" ID "(" ID ")"
+              "match" ID "{" appArm appArm appArm "}" "}" { appCase } ;
+(* One of each. Hold and Reject return their bound reason unchanged. *)
+appArm      = ( "Apply" "(" ID ")" "=>" "{" usePermit "}"
+              | "Hold" "(" ID ")" "=>" "{" "return" "Hold" "(" ID ")" "}"
+              | "Reject" "(" ID ")" "=>" "{" "return" "Reject" "(" ID ")" "}" ) [ "," ] ;
+usePermit   = "return" dispatch
+            | "let" ID "=" dispatch "return" ID
+            | "cancel" ID "return" "Cancelled"
+            | "if" [ "not" ] ID "." ID "{" usePermit "}"
+              ( "else" "{" usePermit "}" | usePermit ) ;
+dispatch    = "perform" ID "(" ID ")" "using" ID ;
+appCase     = "scenario" STR "{" "facts" data "approved" boolean "expect"
+              ( "Cancelled" | ( outcome | "Stopped" ) "(" ID ")" ) "}" ;

@@ -1,0 +1,32 @@
+stane "next"
+
+// Synthetic routine repairs only. The checker sees the draft, never the register.
+type Draft { room: Text, fault: Text }
+type Args { requested: Bool }
+
+fn complete(draft: Draft) -> Bool {
+    return nonempty(draft.room) and nonempty(draft.fault)
+}
+
+fn recommendation(result: Args) -> Args { return result }
+fn skip(draft: Draft) -> Args { return new Args { requested: false } }
+
+agent Reader(Text) -> Draft
+agent Checker(Draft) -> Args
+
+task AssessRepair(note: Text) -> Args {
+    allow { Reader.ask, Checker.ask }
+    budget { calls 2 input 512 output 512 }
+    let draft = ask Reader<Draft>(note)
+    if complete(draft) {
+        let result = ask Checker<Args>(draft)
+        return recommendation(result)
+    } else {
+        return skip(draft)
+    }
+}
+
+mock AssessRepair("The kitchen cupboard door has come loose again") {
+    Reader => new Draft { room: "kitchen", fault: "loose cupboard door" },
+    Checker => new Args { requested: true }
+}

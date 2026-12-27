@@ -1,0 +1,5 @@
+new Proposal {
+    args: new Args { proposedPence: 18451 },
+    facts: new Facts { recordedPence: 18450, duplicate: false },
+    approved: true
+}

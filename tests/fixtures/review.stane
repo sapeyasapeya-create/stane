@@ -1,0 +1,18 @@
+stane "0.1"
+
+agent Reviewer {
+    model local("granite3.3:2b")
+    skill "local/review"
+    allow { infer }
+    deny { create }
+    budget { calls 1 time 120s input 32768 output 8192 }
+}
+
+task Review(diff: Text) -> Text {
+    delegate Reviewer
+    requires nonempty(diff)
+    requires bytes(diff) <= 16000
+    let report = ask(diff)
+    ensures nonempty(report)
+    return report
+}

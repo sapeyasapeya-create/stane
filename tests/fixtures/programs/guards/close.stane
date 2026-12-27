@@ -1,0 +1,40 @@
+stane "next"
+
+type Args { resolution: Text }
+type Facts { open: Bool, outstandingTasks: Int, reviewedResolution: Text }
+type Proposal { args: Args, facts: Facts, approved: Bool }
+
+enum Operation { CloseCase }
+enum Reason { AlreadyClosed, DifferentResolution, UnfinishedWork, NeedsApproval }
+enum Decision { Apply(Operation), Hold(Reason), Reject(Reason) }
+
+fn plan(p: Proposal) -> Decision {
+    if !p.facts.open { return Decision.Reject(Reason.AlreadyClosed) }
+    if !nonempty(p.args.resolution) || p.args.resolution != p.facts.reviewedResolution {
+        return Decision.Reject(Reason.DifferentResolution)
+    }
+    if p.facts.outstandingTasks != 0 { return Decision.Hold(Reason.UnfinishedWork) }
+    if !p.approved { return Decision.Hold(Reason.NeedsApproval) }
+    return Decision.Apply(Operation.CloseCase)
+}
+
+fn example(resolution: Text, count: Int) -> Proposal {
+    let facts = new Facts {
+        open: true, outstandingTasks: count, reviewedResolution: "Resolved"
+    }
+    return new Proposal {
+        args: new Args { resolution: resolution }, facts: facts, approved: true
+    }
+}
+
+test "close with the exact reviewed resolution" {
+    assert plan(example("Resolved", 0)) == Decision.Apply(Operation.CloseCase)
+}
+
+test "finish outstanding tasks first" {
+    assert plan(example("Resolved", 1)) == Decision.Hold(Reason.UnfinishedWork)
+}
+
+test "a changed resolution invalidates the review" {
+    assert plan(example("Cancelled", 0)) == Decision.Reject(Reason.DifferentResolution)
+}

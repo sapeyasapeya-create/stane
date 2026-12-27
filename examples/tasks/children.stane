@@ -1,0 +1,47 @@
+stane "next"
+
+// All amounts are synthetic and in whole pence.
+type Proposal { amountPence: Int, note: Text }
+type Finding { withinLimit: Bool }
+enum Decision { Review, Hold }
+
+fn reasonable(p: Proposal) -> Bool {
+    return p.amountPence is above 0 and p.amountPence is at most 50000
+}
+
+fn minimise(p: Proposal) -> Int { return p.amountPence }
+fn checked(f: Finding) -> Finding { return f }
+fn verified(f: Finding) -> Bool { return f.withinLimit }
+
+fn route(ready: Bool) -> Decision {
+    if ready { return Decision.Review }
+    return Decision.Hold
+}
+
+agent Reader(Text) -> Proposal
+agent Checker(Int) -> Finding
+agent Reporter(Finding) -> Bool
+
+child Verify(amount: Int) -> Finding {
+    allow { Checker.ask }
+    budget { calls 1 input 128 output 128 }
+    let result = ask Checker<Finding>(amount)
+    return checked(result)
+}
+
+task Decide(issue: Text) -> Decision {
+    allow { Reader.ask, Verify.delegate, Reporter.ask }
+    budget { calls 3 input 512 output 512 }
+    let proposal = ask Reader<Proposal>(issue)
+    assert reasonable(proposal)
+    let finding = delegate Verify<Finding>(minimise(proposal))
+    assert verified(finding)
+    let ready = ask Reporter<Bool>(finding)
+    return route(ready)
+}
+
+mock Decide("Review the office equipment quote") {
+    Reader => new Proposal { amountPence: 18450, note: "Office B" },
+    Checker => new Finding { withinLimit: true },
+    Reporter => true
+}

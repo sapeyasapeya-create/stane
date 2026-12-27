@@ -1,0 +1,1 @@
+new Issue { kind: "bug", score: 93 }

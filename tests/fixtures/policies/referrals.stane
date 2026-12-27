@@ -1,0 +1,17 @@
+stane "next"
+
+policy TestReferral {
+    revision 7
+    resource reference matches "DEMO-####"
+
+    read shared
+    write exclusive
+    approval once
+    on unknown hold
+
+    requires principal == "client"
+    requires operation == "CREATE"
+    requires destination == "test"
+    requires category == "housing" || category == "benefits"
+    requires review == category
+}

@@ -1,0 +1,41 @@
+stane "next"
+
+// Only Args comes from the caller. The writer supplies Facts and approved.
+type Args { proposedPence: Int }
+type Facts { recordedPence: Int, duplicate: Bool, matched: Bool }
+type Proposal { args: Args, facts: Facts, approved: Bool }
+
+enum Operation { QueueReview }
+enum Reason { AmountMismatch, AlreadyHandled, NeedsApproval, AboveLimit }
+enum Decision { Apply(Operation), Hold(Reason), Reject(Reason) }
+
+fn plan(p: Proposal) -> Decision {
+    if p.args.proposedPence <= 0 || p.args.proposedPence != p.facts.recordedPence {
+        return Decision.Reject(Reason.AmountMismatch)
+    }
+    if p.facts.duplicate || p.facts.matched {
+        return Decision.Reject(Reason.AlreadyHandled)
+    }
+    if !p.approved { return Decision.Hold(Reason.NeedsApproval) }
+    if p.args.proposedPence > 500000 { return Decision.Hold(Reason.AboveLimit) }
+    return Decision.Apply(Operation.QueueReview)
+}
+
+fn invoice(amount: Int, approved: Bool) -> Proposal {
+    let facts = new Facts { recordedPence: 18450, duplicate: false, matched: false }
+    return new Proposal {
+        args: new Args { proposedPence: amount }, facts: facts, approved: approved
+    }
+}
+
+test "queue the exact approved amount" {
+    assert plan(invoice(18450, true)) == Decision.Apply(Operation.QueueReview)
+}
+
+test "one penny changes the decision" {
+    assert plan(invoice(18451, true)) == Decision.Reject(Reason.AmountMismatch)
+}
+
+test "missing approval goes to a person" {
+    assert plan(invoice(18450, false)) == Decision.Hold(Reason.NeedsApproval)
+}

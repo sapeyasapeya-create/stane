@@ -1,0 +1,35 @@
+stane "next"
+import amounts::{Extract, usable}
+
+type Args { proposedPence: Int }
+enum Stop { Unreadable, Disputed }
+
+fn accept(pence: Int) -> Result<Args, Stop> {
+    return Ok(new Args { proposedPence: pence })
+}
+fn disputed(why: Stop) -> Result<Args, Stop> { return Err(why) }
+fn unreadable(invoice: Extract) -> Result<Args, Stop> { return Err(Stop.Unreadable) }
+
+agent Reader(Text) -> Extract
+agent Checker(Extract) -> Result<Int, Stop>
+
+task ReadInvoice(document: Text) -> Result<Args, Stop> {
+    allow { Reader.ask, Checker.ask }
+    budget { calls 2 input 512 output 256 }
+
+    let invoice = ask Reader<Extract>(document)
+    if usable(invoice) {
+        let review = ask Checker<Result<Int, Stop>>(invoice)
+        match review {
+            Ok(pence) => { return accept(pence) }
+            Err(why) => { return disputed(why) }
+        }
+    } else {
+        return unreadable(invoice)
+    }
+}
+
+mock ReadInvoice("Four office chairs, invoice INV-42") {
+    Reader => new Extract { pence: 18450, legible: true },
+    Checker => Ok(18450)
+}

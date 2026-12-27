@@ -1,0 +1,44 @@
+stane "next"
+
+type Batch<T> { rows: List<List<T>> }
+type Summary<T, E> { count: Int, first: Result<T, E> }
+enum Issue { Empty }
+
+fn first_value(rows: List<List<Int>>) -> Result<Int, Issue> {
+    for row in rows limit 8 {
+        match at(row, 0) {
+            Some(value) => { return Ok(value) }
+            None => { assert len(row) == 0 }
+        }
+    }
+    return Err(Issue.Empty)
+}
+
+fn summarise(batch: Batch<Int>) -> Summary<Int, Issue> {
+    var total = 0
+    for row in batch.rows limit 8 {
+        set total = total + len(row)
+    }
+    return new Summary<Int, Issue> { count: total, first: first_value(batch.rows) }
+}
+
+fn first_or_zero(batch: Batch<Int>) -> Int {
+    return recover(summarise(batch).first, 0)
+}
+
+test "an empty grid produces a typed error" {
+    let batch = new Batch<Int> { rows: [[], []] }
+    assert summarise(batch).first == Err(Issue.Empty)
+    assert first_or_zero(batch) == 0
+}
+
+test "the same shape carries text" {
+    let batch = new Batch<Text> { rows: [["north"], ["south"]] }
+    assert at(batch.rows, 1) == Some(["south"])
+}
+
+test "a present value avoids a failing fallback" {
+    let batch = new Batch<Int> { rows: [[], [7, 8], [9]] }
+    assert summarise(batch).count == 3
+    assert recover(summarise(batch).first, 1 / 0) == 7
+}

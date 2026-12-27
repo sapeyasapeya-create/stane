@@ -1,0 +1,4 @@
+new Review {
+    proposal: new Post { board: "staff", message: "Open at 9" },
+    approved: None
+}

@@ -1,0 +1,12 @@
+[package]
+name = "stane"
+version = "0.1.0-dev"
+edition = "2021"
+rust-version = "1.89"
+description = "The Stane language, compiler, runtime and command line"
+readme = "README.md"
+repository = "https://github.com/stane-lang/stane"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]

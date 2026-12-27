@@ -1,0 +1,32 @@
+stane "next"
+
+enum Label { Bug, Question }
+type Proposal { label: Label, score: Int }
+type Review { agrees: Bool }
+enum Decision { Bugs, Human }
+
+fn eligible(p: Proposal) -> Bool {
+    return p.label == Label.Bug && p.score >= 80 && p.score <= 100
+}
+
+fn route(r: Review) -> Decision {
+    if r.agrees { return Decision.Bugs }
+    return Decision.Human
+}
+
+agent Reader(Text) -> Proposal
+agent Checker(Proposal) -> Review
+
+task Triage(issue: Text) -> Decision {
+    allow { Reader.ask, Checker.ask }
+    budget { calls 2 input 512 output 512 }
+    let proposal = ask Reader<Proposal>(issue)
+    assert eligible(proposal)
+    let review = ask Checker<Review>(proposal)
+    return route(review)
+}
+
+mock Triage("The save button is broken") {
+    Reader => new Proposal { score: 92, label: Label.Bug },
+    Checker => new Review { agrees: true }
+}

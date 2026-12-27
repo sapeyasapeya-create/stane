@@ -1,0 +1,18 @@
+stane "next"
+
+workflow Submit(item: Referral) -> Receipt {
+    policy TestReferral
+    agent Intake = local("intake")
+    agent Checker = local("checker")
+    tool CreateTest = managed("referrals/create-test")
+    budget { calls 4 input 4096 output 2048 }
+
+    let draft = ask Intake<Proposal>(item)
+    let check = ask Checker<Review>(draft)
+    assert accepted(check)
+    let final = ask Intake<Review>(check)
+    assert accepted(final)
+
+    let receipt = perform CreateTest(final)
+    return receipt
+}

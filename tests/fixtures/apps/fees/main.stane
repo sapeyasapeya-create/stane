@@ -1,0 +1,21 @@
+stane "next"
+
+type Order { unitPence: Int, count: Int }
+
+fn price(order: Order) -> Int {
+    assert order.unitPence >= 0 && order.count > 0
+    return order.unitPence * order.count
+}
+
+fn main(orders: List<Order>) -> Int {
+    var total = 0
+    for order in orders limit 100 {
+        set total = total + price(order)
+    }
+    return total
+}
+
+test "an admitted guest can have a free ticket" {
+    let pass = new Order { unitPence: 0, count: 1 }
+    assert main([pass]) == 0
+}

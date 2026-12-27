@@ -1,0 +1,7 @@
+new Scheduled {
+    notice: new Review {
+        proposal: new Post { board: "staff", message: "Open at 9" },
+        approved: Some(new Post { board: "staff", message: "Open at 9" })
+    },
+    minutes: 30
+}

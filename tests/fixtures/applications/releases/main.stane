@@ -1,0 +1,24 @@
+stane "next"
+
+application PrepareCanary {
+    task ReviewRelease from "review.stane"
+    guard CheckCanary from "guard.stane"
+    allow { QueueCanary }
+
+    let proposal = run ReviewRelease(input)
+    let decision = evaluate CheckCanary(proposal)
+    match decision {
+        Hold(reason) => { return Hold(reason) }
+        Reject(reason) => { return Reject(reason) }
+        Apply(permit) => {
+            let receipt = perform QueueCanary(proposal) using permit
+            return receipt
+        }
+    }
+}
+
+scenario "Failed review stops before the queue" {
+    facts new Facts { reviewed: "b42", agreed: 5, testsPassed: true }
+    approved true
+    expect Stopped(MissingTests)
+}

@@ -1,0 +1,22 @@
+stane "next"
+
+enum Problem { Invalid, OutOfRange }
+
+fn main(raw: Text) -> Result<Int, Problem> {
+    match parse_int(trim(raw)) {
+        None => { return Err(Problem.Invalid) }
+        Some(count) => {
+            if count < 0 || count > 3 {
+                return Err(Problem.OutOfRange)
+            }
+            return Ok(count)
+        }
+    }
+}
+
+test "zero explicitly disables retries" {
+    match main("0") {
+        Ok(count) => { assert count == 0 }
+        Err(problem) => { assert false }
+    }
+}

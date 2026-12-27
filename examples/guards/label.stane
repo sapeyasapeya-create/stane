@@ -1,0 +1,12 @@
+stane "next"
+
+// An ordinary field label for a downstream consumer. No writer or storage.
+type Form { reference: Text, sensitive contact: Text }
+
+fn complete(form: Form) -> Bool {
+    return nonempty(form.reference) and nonempty(form.contact)
+}
+
+test "the field remains part of an ordinary typed record" {
+    assert complete(new Form { reference: "demo", contact: "example.invalid" })
+}

@@ -1,0 +1,47 @@
+stane "next"
+
+// A build name is public. The child gets no request for a deployment
+// destination, no approval and no way to modify an environment.
+type Change { build: Text, percent: Int }
+type Args { build: Text, percent: Int }
+enum Stop { MissingTests, NoBuild }
+enum Checks { Green(Change), Failed }
+
+fn identified(change: Change) -> Bool { return nonempty(change.build) }
+fn keep(checks: Checks) -> Checks { return checks }
+fn missing(change: Change) -> Result<Args, Stop> { return Err(Stop.NoBuild) }
+fn blocked(checks: Checks) -> Result<Args, Stop> { return Err(Stop.MissingTests) }
+fn propose(change: Change) -> Result<Args, Stop> {
+    return Ok(new Args { build: change.build, percent: change.percent })
+}
+
+agent Planner(Text) -> Change
+agent Reviewer(Change) -> Checks
+
+child Verify(change: Change) -> Checks {
+    allow { Reviewer.ask }
+    budget { calls 1 input 128 output 128 }
+    let evidence = ask Reviewer<Checks>(change)
+    return keep(evidence)
+}
+
+task ReviewRelease(ticket: Text) -> Result<Args, Stop> {
+    allow { Planner.ask, Verify.delegate }
+    budget { calls 2 input 256 output 256 }
+    let change = ask Planner<Change>(ticket)
+    if identified(change) {
+        let result = delegate Verify<Checks>(change)
+        match result {
+            Checks.Failed => { return blocked(result) }
+            Checks.Green(candidate) => { return propose(candidate) }
+        }
+    } else {
+        return missing(change)
+    }
+}
+
+// No action is proposed on this path, even with a matching register.
+mock ReviewRelease("Canary for build b42") {
+    Planner => new Change { build: "b42", percent: 5 },
+    Reviewer => Checks.Failed
+}

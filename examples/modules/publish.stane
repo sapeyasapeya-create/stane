@@ -1,0 +1,20 @@
+stane "next"
+import notices::{Post, Review, Decision}
+import review::{check}
+
+fn main(r: Review) -> Decision {
+    return check(r)
+}
+
+test "a last-minute edit invalidates the review" {
+    let saved = new Post { board: "staff", message: "Open at 9" }
+    let edit = new Post { board: "staff", message: "Open at 8" }
+    let request = new Review { proposal: edit, approved: Some(saved) }
+    assert main(request) == Decision.Reject
+}
+
+test "an unchanged notice can go ahead" {
+    let saved = new Post { board: "staff", message: "Open at 9" }
+    let request = new Review { proposal: saved, approved: Some(saved) }
+    assert main(request) == Decision.Accept
+}

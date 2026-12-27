@@ -1,0 +1,36 @@
+stane "next"
+
+type Args { proposedPence: Int }
+type Facts { recordedPence: Int, duplicate: Bool, matched: Bool }
+enum Reason { Duplicate, AmountMismatch, AlreadyMatched, NeedsApproval }
+
+guard ReviewInvoice(request: Args) {
+    facts ledger: Facts from InvoiceRegister
+    let approval = validate(request)
+    borrow approval as accounts
+    borrow approval as review
+    require not accounts.duplicate else Reject(Duplicate)
+    require proposedPence is accounts.recordedPence and proposedPence is above 0 else Reject(AmountMismatch)
+    release accounts
+    require not review.matched else Reject(AlreadyMatched)
+    release review
+    hold if not approved { reason NeedsApproval }
+
+    acquire approval as writer
+    perform QueueReview on localQueue using writer once expires 60s
+    audit DecisionRecord
+}
+
+test "one matching invoice" {
+    let invoice = new Args { proposedPence: 600 }
+    let record = new Facts { recordedPence: 600, duplicate: false, matched: false }
+    let proposal = new Proposal { args: invoice, facts: record, approved: true }
+    assert ReviewInvoice(proposal) is Decision.Apply(Operation.QueueReview)
+}
+
+test "a different amount is rejected" {
+    let invoice = new Args { proposedPence: 601 }
+    let record = new Facts { recordedPence: 600, duplicate: false, matched: false }
+    let proposal = new Proposal { args: invoice, facts: record, approved: true }
+    assert ReviewInvoice(proposal) is Decision.Reject(Reason.AmountMismatch)
+}

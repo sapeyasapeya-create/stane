@@ -1,0 +1,32 @@
+stane "next"
+
+type Args { resolution: Text }
+type Facts { open: Bool, outstandingTasks: Int, reviewedResolution: Text }
+enum Reason { AlreadyClosed, DifferentResolution, UnfinishedWork, NeedsApproval }
+
+guard CloseCase(request: Args) {
+    facts evidence: Facts from CaseRegister
+    require open else Reject(AlreadyClosed)
+    require nonempty(resolution) and resolution is reviewedResolution else Reject(DifferentResolution)
+    require outstandingTasks is 0 else Hold(UnfinishedWork)
+    hold if not approved { reason NeedsApproval }
+
+    permit CloseCase on localQueue once expires 60s
+    audit DecisionRecord
+}
+
+test "an open case can close after review" {
+    let record = new Facts { open: true, outstandingTasks: 0, reviewedResolution: "Resolved" }
+    let proposal = new Proposal {
+        args: new Args { resolution: "Resolved" }, facts: record, approved: true
+    }
+    assert CloseCase(proposal) is Decision.Apply(Operation.CloseCase)
+}
+
+test "approval cannot override incomplete work" {
+    let record = new Facts { open: true, outstandingTasks: 1, reviewedResolution: "Resolved" }
+    let proposal = new Proposal {
+        args: new Args { resolution: "Resolved" }, facts: record, approved: true
+    }
+    assert CloseCase(proposal) is Decision.Hold(Reason.UnfinishedWork)
+}

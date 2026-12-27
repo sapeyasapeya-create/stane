@@ -1,0 +1,22 @@
+stane "next"
+
+fn deliveredPence(itemsPence: Int, quotedPence: Int) -> Int {
+    assert itemsPence is at least 0
+    let delivery = 250
+    var total = itemsPence
+
+    borrow total as quoteView
+    borrow total as budgetView
+    let matchesQuote = quoteView is quotedPence
+    let withinBudget = budgetView + delivery is at most 5000
+    release quoteView
+    release budgetView
+
+    assert matchesQuote and withinBudget
+    set total = total + delivery
+    return total
+}
+
+test "delivery brings the quote exactly to the budget" {
+    assert deliveredPence(4750, 4750) is 5000
+}

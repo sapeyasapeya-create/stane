@@ -1,0 +1,72 @@
+stane "next"
+
+// A proposed request for manual review. Only proposedPence comes from the caller.
+// The host looks up the remaining fields in an operator-controlled register.
+type Proposal {
+    proposedPence: Int, recordedPence: Int,
+    matched: Bool, duplicate: Bool, approved: Bool
+}
+
+enum Decision { Accept, Hold, Reject }
+
+fn validAmount(p: Proposal) -> Bool {
+    return p.proposedPence > 0 && p.proposedPence == p.recordedPence
+}
+
+workflow Validate(p: Proposal) -> Decision {
+    if !validAmount(p) || p.duplicate || p.matched {
+        return Decision.Reject
+    }
+    if !p.approved || p.proposedPence > 500000 {
+        return Decision.Hold
+    }
+    return Decision.Accept
+}
+
+test "The reviewed proposal matches the register" {
+    let p = new Proposal {
+        proposedPence: 18450, recordedPence: 18450,
+        matched: false, duplicate: false, approved: true
+    }
+    assert Validate(p) == Decision.Accept
+}
+
+test "One extra penny changes the decision" {
+    let p = new Proposal {
+        proposedPence: 18451, recordedPence: 18450,
+        matched: false, duplicate: false, approved: true
+    }
+    assert Validate(p) == Decision.Reject
+}
+
+test "Lack of approval puts the request on hold" {
+    let p = new Proposal {
+        proposedPence: 18450, recordedPence: 18450,
+        matched: false, duplicate: false, approved: false
+    }
+    assert Validate(p) == Decision.Hold
+}
+
+test "An already matched invoice needs no new review" {
+    let p = new Proposal {
+        proposedPence: 18450, recordedPence: 18450,
+        matched: true, duplicate: false, approved: true
+    }
+    assert Validate(p) == Decision.Reject
+}
+
+test "A duplicate cannot qualify even above the hold threshold" {
+    let p = new Proposal {
+        proposedPence: 500001, recordedPence: 500001,
+        matched: false, duplicate: true, approved: true
+    }
+    assert Validate(p) == Decision.Reject
+}
+
+test "Larger amounts need a person even with a matching record" {
+    let p = new Proposal {
+        proposedPence: 500001, recordedPence: 500001,
+        matched: false, duplicate: false, approved: true
+    }
+    assert Validate(p) == Decision.Hold
+}

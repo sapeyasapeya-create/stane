@@ -1,0 +1,43 @@
+stane "next"
+
+type Args { requested: Bool }
+type Facts { open: Bool, alreadyQueued: Bool }
+enum Reason { ClosedRepair, DuplicateVisit, NeedsApproval }
+
+// The repairs team owns the case status and approves the exact proposal.
+guard CheckInspection(request: Args) {
+    facts repair: Facts from RepairsRegister
+    require repair.open else Reject(ClosedRepair)
+    require not repair.alreadyQueued else Reject(DuplicateVisit)
+    require approved else Hold(NeedsApproval)
+    permit QueueInspection on inspectionQueue once expires 60s
+    audit DecisionRecord
+}
+
+scenario "One approved visit on an open repair" {
+    request new Args { requested: true }
+    facts new Facts { open: true, alreadyQueued: false }
+    approved true
+    expect Apply(QueueInspection)
+}
+
+scenario "An approved request cannot reopen a repair" {
+    request new Args { requested: true }
+    facts new Facts { open: false, alreadyQueued: false }
+    approved true
+    expect Reject(ClosedRepair)
+}
+
+scenario "Avoid a second visit" {
+    request new Args { requested: true }
+    facts new Facts { open: true, alreadyQueued: true }
+    approved true
+    expect Reject(DuplicateVisit)
+}
+
+scenario "The repairs team still needs to approve" {
+    request new Args { requested: true }
+    facts new Facts { open: true, alreadyQueued: false }
+    approved false
+    expect Hold(NeedsApproval)
+}

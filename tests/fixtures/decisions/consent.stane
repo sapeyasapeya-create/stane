@@ -1,0 +1,39 @@
+stane "next"
+
+// A club newsletter uses permission for one exact illustration for 30 days.
+type Artwork { version: Text, approved: Text, ageDays: Int, withdrawn: Bool }
+enum Decision { Include, AskAgain, Exclude }
+
+fn sameVersion(art: Artwork) -> Bool {
+    return art.version != "" && art.version == art.approved
+}
+
+workflow Decide(art: Artwork) -> Decision {
+    if art.withdrawn || art.ageDays < 0 || !sameVersion(art) {
+        return Decision.Exclude
+    }
+    if art.ageDays >= 30 {
+        return Decision.AskAgain
+    }
+    return Decision.Include
+}
+
+test "The approved illustration is eligible on day 29" {
+    let art = new Artwork { version: "v2", approved: "v2", ageDays: 29, withdrawn: false }
+    assert Decide(art) == Decision.Include
+}
+
+test "Permission needs renewal at 30 elapsed days" {
+    let art = new Artwork { version: "v2", approved: "v2", ageDays: 30, withdrawn: false }
+    assert Decide(art) == Decision.AskAgain
+}
+
+test "A different version needs its own permission" {
+    let art = new Artwork { version: "v3", approved: "v2", ageDays: 1, withdrawn: false }
+    assert Decide(art) == Decision.Exclude
+}
+
+test "Withdrawal takes precedence over renewal" {
+    let art = new Artwork { version: "v2", approved: "v2", ageDays: 30, withdrawn: true }
+    assert Decide(art) == Decision.Exclude
+}

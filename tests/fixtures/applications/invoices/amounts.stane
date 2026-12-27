@@ -1,0 +1,12 @@
+stane "next"
+module amounts
+
+pub type Extract { pence: Int, legible: Bool }
+
+pub fn usable(invoice: Extract) -> Bool {
+    return invoice.legible and invoice.pence is above 0
+}
+
+test "a missing digit needs a person" {
+    assert not usable(new Extract { pence: 1845, legible: false })
+}

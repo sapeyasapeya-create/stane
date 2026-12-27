@@ -1,0 +1,16 @@
+stane "next"
+
+policy InvoiceDesk {
+    revision 3
+    resource reference matches "INV-#####"
+    read shared
+    write exclusive
+    approval once
+    on unknown hold
+
+    requires principal == "client"
+    requires destination == "accounts"
+    requires operation == "review" || operation == "flag"
+    requires category == "finance" || category == "audit"
+    requires review == category
+}

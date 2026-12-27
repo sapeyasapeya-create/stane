@@ -1,0 +1,16 @@
+stane "next"
+
+policy BuildQueue {
+    revision 1
+    resource reference matches "BUILD-####"
+    read shared
+    write exclusive
+    approval once
+    on unknown hold
+
+    requires principal == "client"
+    requires destination == "builds"
+    requires operation == "queue"
+    requires category == "staging"
+    requires review == category
+}

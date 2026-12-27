@@ -1,0 +1,31 @@
+stane "next"
+module review
+import notices::{Post, Review, Decision}
+
+fn valid(p: Post) -> Bool {
+    return p.board == "staff" && nonempty(p.message)
+}
+
+pub fn check(r: Review) -> Decision {
+    if !valid(r.proposal) { return Decision.Reject }
+    if r.approved == None { return Decision.Hold }
+    if r.approved == Some(r.proposal) {
+        return Decision.Accept
+    }
+    return Decision.Reject
+}
+
+test "a missing review puts the notice on hold" {
+    let draft = new Post { board: "staff", message: "Open at 9" }
+    assert check(new Review { proposal: draft, approved: None }) == Decision.Hold
+}
+
+test "an exact match cannot override the board rule" {
+    let draft = new Post { board: "public", message: "Open at 9" }
+    assert check(new Review { proposal: draft, approved: Some(draft) }) == Decision.Reject
+}
+
+test "a blank message fails before the review check" {
+    let draft = new Post { board: "staff", message: "   " }
+    assert check(new Review { proposal: draft, approved: None }) == Decision.Reject
+}

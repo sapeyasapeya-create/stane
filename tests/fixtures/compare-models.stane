@@ -1,0 +1,35 @@
+// Illustrative model tags. The evaluator selects one task per run.
+// Both tasks use the same reviewed skill, input and caps.
+stane "0.1"
+
+agent Baseline {
+    model local("classifier:baseline")
+    skill "demo/triage"
+    allow { infer }
+    deny { create }
+    budget { calls 1 time 60s input 8192 output 64 }
+}
+
+agent Candidate {
+    model local("classifier:candidate")
+    skill "demo/triage"
+    allow { infer }
+    deny { create }
+    budget { calls 1 time 60s input 8192 output 64 }
+}
+
+task ScoreBaseline(sample: Text) -> Text {
+    delegate Baseline
+    requires nonempty(sample) && bytes(sample) <= 2048
+    let label = ask(sample)
+    ensures label == "bug" || label == "question"
+    return label
+}
+
+task ScoreCandidate(sample: Text) -> Text {
+    delegate Candidate
+    requires nonempty(sample) && bytes(sample) <= 2048
+    let label = ask(sample)
+    ensures label == "bug" || label == "question"
+    return label
+}

@@ -1,0 +1,6 @@
+new Queue {
+    reservations: [
+        new Reservation { code: "B-16" },
+        new Reservation { code: "B-22" }
+    ]
+}

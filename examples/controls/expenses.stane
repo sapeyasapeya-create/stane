@@ -1,0 +1,52 @@
+stane "next"
+import finance::{MatchLedger}
+
+type Args { proposedPence: Int, costCentre: Text }
+type Facts { recordedPence: Int, duplicate: Bool, authorisedCentre: Text, receiptSeen: Bool }
+enum Reason { InvalidAmount, Duplicate, WrongCentre, MissingReceipt, NeedsApproval }
+
+guard ReviewExpense(request: Args) {
+    facts receipt: Facts from ExpenseRegister
+    use MatchLedger
+    require nonempty(costCentre) and costCentre is authorisedCentre else Reject(WrongCentre)
+    require receiptSeen else Hold(MissingReceipt)
+    require approved else Hold(NeedsApproval)
+    permit QueueExpense on localQueue once expires 45s
+    audit DecisionRecord
+}
+
+scenario "Correct amount charged to the wrong team" {
+    request new Args { proposedPence: 3840, costCentre: "OPS" }
+    facts new Facts {
+        recordedPence: 3840, duplicate: false, authorisedCentre: "FIELD", receiptSeen: true
+    }
+    approved true
+    expect Reject(WrongCentre)
+}
+
+scenario "Shared ledger check catches a duplicate first" {
+    request new Args { proposedPence: 3840, costCentre: "FIELD" }
+    facts new Facts {
+        recordedPence: 3840, duplicate: true, authorisedCentre: "FIELD", receiptSeen: false
+    }
+    approved true
+    expect Reject(Duplicate)
+}
+
+scenario "Missing receipt goes back to a person" {
+    request new Args { proposedPence: 3840, costCentre: "FIELD" }
+    facts new Facts {
+        recordedPence: 3840, duplicate: false, authorisedCentre: "FIELD", receiptSeen: false
+    }
+    approved true
+    expect Hold(MissingReceipt)
+}
+
+scenario "Matched train fare reaches the expense queue" {
+    request new Args { proposedPence: 3840, costCentre: "FIELD" }
+    facts new Facts {
+        recordedPence: 3840, duplicate: false, authorisedCentre: "FIELD", receiptSeen: true
+    }
+    approved true
+    expect Apply(QueueExpense)
+}

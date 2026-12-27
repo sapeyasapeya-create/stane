@@ -1,0 +1,5 @@
+new Proposal {
+    args: new Args { resolution: "Resolved" },
+    facts: new Facts { open: true, outstandingTasks: 1, reviewedResolution: "Resolved" },
+    approved: true
+}

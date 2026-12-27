@@ -1,0 +1,7 @@
+approve ReviewInvoice SendToFinance new ReviewItem {
+    number: "INV-00042", pence: 18450, desk: "finance"
+} review "finance"
+
+approve Investigate FlagDuplicate new Alert {
+    number: "INV-00043", desk: "audit", reason: "duplicate"
+} review "audit"

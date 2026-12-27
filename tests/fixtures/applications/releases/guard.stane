@@ -1,0 +1,30 @@
+stane "next"
+
+type Args { build: Text, percent: Int }
+type Facts { reviewed: Text, agreed: Int, testsPassed: Bool }
+enum Reason { FailedTests, DifferentBuild, OutsideLimit, NeedsApproval }
+
+constraint Canary { minimum 1 maximum 10 must equal agreed }
+
+guard CheckCanary(request: Args) {
+    facts pipeline: Facts from BuildRegister
+    require testsPassed else Reject(FailedTests)
+    require nonempty(build) and build is reviewed else Reject(DifferentBuild)
+    require percent satisfies Canary else Reject(OutsideLimit)
+    require approved else Hold(NeedsApproval)
+    permit QueueCanary on releaseQueue once expires 60s
+    audit DecisionRecord
+}
+
+scenario "An agent must respect the exact reviewed percentage" {
+    request new Args { build: "b42", percent: 9 }
+    facts new Facts { reviewed: "b42", agreed: 5, testsPassed: true }
+    approved true
+    expect Reject(OutsideLimit)
+}
+scenario "The pipeline can still veto the review" {
+    request new Args { build: "b42", percent: 5 }
+    facts new Facts { reviewed: "b42", agreed: 5, testsPassed: false }
+    approved true
+    expect Reject(FailedTests)
+}

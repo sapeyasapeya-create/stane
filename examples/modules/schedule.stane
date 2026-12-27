@@ -1,0 +1,29 @@
+stane "next"
+import notices::{Post, Review, Decision}
+import review::{check}
+
+type Scheduled { notice: Review, minutes: Int }
+
+fn main(job: Scheduled) -> Decision {
+    // This queue accepts a delay of 15 minutes to one day.
+    if job.minutes < 15 || job.minutes > 1440 {
+        return Decision.Reject
+    }
+    return check(job.notice)
+}
+
+test "only delays inside the scheduling window pass" {
+    let saved = new Post { board: "staff", message: "Open at 9" }
+    let item = new Review { proposal: saved, approved: Some(saved) }
+    assert main(new Scheduled { notice: item, minutes: 14 }) == Decision.Reject
+    assert main(new Scheduled { notice: item, minutes: 15 }) == Decision.Accept
+    assert main(new Scheduled { notice: item, minutes: 1440 }) == Decision.Accept
+    assert main(new Scheduled { notice: item, minutes: 1441 }) == Decision.Reject
+}
+
+test "a valid delay cannot rescue a changed notice" {
+    let saved = new Post { board: "staff", message: "Open at 9" }
+    let edit = new Post { board: "staff", message: "Open at 8" }
+    let item = new Review { proposal: edit, approved: Some(saved) }
+    assert main(new Scheduled { notice: item, minutes: 30 }) == Decision.Reject
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "L01",
+    "source": "stane \"0.1\"\n\nagent Reviewer {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer }\n    deny { create }\n    budget { calls 1 time 120s input 32768 output 8192 }\n}\n\ntask Review(diff: Text) -> Text {\n    delegate Reviewer\n    requires nonempty(diff)\n    requires bytes(diff) <= 16000\n    let report = ask(diff)\n    ensures nonempty(report)\n    return report\n}\n",
+    "syntax": "OK",
+    "required_check": "OK",
+    "reason": "Valid, one infer, Text."
+  },
+  {
+    "id": "L02",
+    "source": "// Review\r\nstane \"0.1\"\r\n\r\nagent Reviewer {\r\n    model local(\"granite3.3:2b\")\r\n    skill \"local/review\"\r\n    allow { infer }\r\n    deny { create }\r\n    budget { calls 1 time 120s input 32768 output 8192 }\r\n}\r\n\r\ntask Review(diff: Text) -> Text {\r\n    delegate Reviewer\r\n    requires nonempty(diff)\r\n    requires bytes(diff) <= 16000\r\n    let report = ask(diff)\r\n    ensures nonempty(report)\r\n    return report\r\n}\r\n// EOF",
+    "syntax": "OK",
+    "required_check": "OK",
+    "reason": "Valid, same effects. Raw source identity differs."
+  },
+  {
+    "id": "L03",
+    "source": "stane \"0.2\"\n\nagent Reviewer {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer }\n    deny { create }\n    budget { calls 1 time 120s input 32768 output 8192 }\n}\n\ntask Review(diff: Text) -> Text {\n    delegate Reviewer\n    requires nonempty(diff)\n    requires bytes(diff) <= 16000\n    let report = ask(diff)\n    ensures nonempty(report)\n    return report\n}\n",
+    "syntax": "OK",
+    "required_check": "ST102",
+    "reason": "ST102, edition."
+  },
+  {
+    "id": "L04",
+    "source": "stane \"0.1\"\n\nagent Reviewer {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer }\n    deny { create }\n    budget { calls 01 time 120s input 32768 output 8192 }\n}\n\ntask Review(diff: Text) -> Text {\n    delegate Reviewer\n    requires nonempty(diff)\n    requires bytes(diff) <= 16000\n    let report = ask(diff)\n    ensures nonempty(report)\n    return report\n}\n",
+    "syntax": "ST100",
+    "required_check": "ST100",
+    "reason": "ST100, numeric token."
+  },
+  {
+    "id": "L05",
+    "source": "stane \"0.1\"\n\nagent Reviewer {\n    model local(\"granite3.3:2b\")\n    skill \"local\\qreview\"\n    allow { infer }\n    deny { create }\n    budget { calls 1 time 120s input 32768 output 8192 }\n}\n\ntask Review(diff: Text) -> Text {\n    delegate Reviewer\n    requires nonempty(diff)\n    requires bytes(diff) <= 16000\n    let report = ask(diff)\n    ensures nonempty(report)\n    return report\n}\n",
+    "syntax": "ST100",
+    "required_check": "ST100",
+    "reason": "ST100, string token."
+  },
+  {
+    "id": "L06",
+    "source": "stane \"0.1\"\n\nagent Reviewer {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer }\n    deny { create }\n    budget { calls 1 time 120s input 32768 output 8192 }\n}\n\ntask Review(diff: Text) -> Text {\n    delegate Reviewer\n    requires nonempty(diff)\n    requires bytes(diff) <= 16000\n    let report = ask(diff)\n    ensures nonempty(report)\n    return report\n",
+    "syntax": "ST101",
+    "required_check": "ST101",
+    "reason": "ST101, expected brace."
+  },
+  {
+    "id": "L07",
+    "source": "stane \"0.1\"\n\nagent Reviewer {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer }\n    deny { create }\n    budget { calls 1 time 120s input 32768 output 8192 }\n}\n\ntask Review(diff: Text) -> Text {\n    delegate Reviewer\n    requires nonempty(diff)\n    requires bytes(diff) <= 16000\n    let report = ask(report)\n    ensures nonempty(report)\n    return report\n}\n",
+    "syntax": "OK",
+    "required_check": "ST110",
+    "reason": "ST110, self-reference."
+  },
+  {
+    "id": "L08",
+    "source": "stane \"0.1\"\n\nagent Reviewer {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer }\n    deny { create }\n    budget { calls 1 time 120s input 32768 output 8192 }\n}\n\ntask Review(diff: Text) -> Text {\n    delegate Reviewer\n    requires nonempty(diff)\n    requires bytes(diff) <= \"16000\"\n    let report = ask(diff)\n    ensures nonempty(report)\n    return report\n}\n",
+    "syntax": "OK",
+    "required_check": "ST120",
+    "reason": "ST120, mismatched types."
+  },
+  {
+    "id": "L09",
+    "source": "stane \"0.1\"\n\nagent Reviewer {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer }\n    deny { create }\n    budget { calls 1 time 120s input 32768 output 8192 }\n}\n\ntask Review(diff: Text) -> Text {\n    delegate Reviewer\n    requires nonempty(diff)\n    requires bytes(diff) <= 16000\n    let report = ask(nonempty(diff))\n    ensures nonempty(report)\n    return report\n}\n",
+    "syntax": "OK",
+    "required_check": "ST120",
+    "reason": "ST120, Bool used as Text."
+  },
+  {
+    "id": "L10",
+    "source": "stane \"0.1\"\n\nagent Reviewer {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer }\n    deny { infer }\n    budget { calls 1 time 120s input 32768 output 8192 }\n}\n\ntask Review(diff: Text) -> Text {\n    delegate Reviewer\n    requires nonempty(diff)\n    requires bytes(diff) <= 16000\n    let report = ask(diff)\n    ensures nonempty(report)\n    return report\n}\n",
+    "syntax": "OK",
+    "required_check": "ST130",
+    "reason": "ST130, contradictory rights."
+  },
+  {
+    "id": "L11",
+    "source": "stane \"0.1\"\n\nagent Reviewer {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer }\n    deny { create }\n    budget { calls 1 time 120s input 32768 output 8192 }\n}\n\ntask Review(diff: Text) -> Text {\n    delegate Reviewer\n    requires nonempty(diff)\n    requires bytes(diff) <= 16000\n    let report = ask(diff)\n    ensures nonempty(report)\n    publish report to \"docs/review.md\"\n    return report\n}\n",
+    "syntax": "OK",
+    "required_check": "ST130",
+    "reason": "ST130, missing create."
+  },
+  {
+    "id": "L12",
+    "source": "stane \"0.1\"\n\nagent Editor {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer, create(\"docs/review.md\") }\n    budget { calls 1 time 240s input 65536 output 16384 }\n}\n\ntask WriteReview(diff: Text) -> Text {\n    delegate Editor\n    requires nonempty(diff)\n    let draft = ask(diff)\n    let final = ask(join(\"Summarise this review.\\n\", draft))\n    ensures nonempty(final) && bytes(final) <= 4096\n    publish final to \"docs/review.md\"\n    return final\n}\n",
+    "syntax": "OK",
+    "required_check": "ST130",
+    "reason": "ST130, static ceiling."
+  },
+  {
+    "id": "L13",
+    "source": "stane \"0.1\"\n\nagent Editor {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer, create(\"../review.md\") }\n    budget { calls 2 time 240s input 65536 output 16384 }\n}\n\ntask WriteReview(diff: Text) -> Text {\n    delegate Editor\n    requires nonempty(diff)\n    let draft = ask(diff)\n    let final = ask(join(\"Summarise this review.\\n\", draft))\n    ensures nonempty(final) && bytes(final) <= 4096\n    publish final to \"../review.md\"\n    return final\n}\n",
+    "syntax": "OK",
+    "required_check": "ST110",
+    "reason": "ST110, invalid path."
+  },
+  {
+    "id": "L14",
+    "source": "stane \"0.1\"\n\nagent Editor {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer, create(\"docs/review.md\") }\n    budget { calls 2 time 240s input 65536 output 16384 }\n}\n\ntask WriteReview(diff: Text) -> Text {\n    delegate Editor\n    requires nonempty(diff)\n    let draft = ask(diff)\n    let final = ask(join(\"Summarise this review.\\n\", draft))\n    ensures nonempty(final) && bytes(final) <= 4096\n    publish draft to \"docs/review.md\"\n    return final\n}\n",
+    "syntax": "OK",
+    "required_check": "ST120",
+    "reason": "ST120, result mismatch."
+  },
+  {
+    "id": "L15",
+    "source": "stane \"0.1\"\n\nagent Editor {\n    model local(\"granite3.3:2b\")\n    skill \"local/review\"\n    allow { infer, create(\"docs/review.md\") }\n    budget { calls 2 time 240s input 65536 output 16384 }\n}\n\ntask WriteReview(diff: Text) -> Text {\n    delegate Editor\n    requires nonempty(diff)\n    let draft = ask(diff)\n    let final = ask(join(\"Summarise this review.\\n\", draft))\n    ensures nonempty(final) && bytes(final) <= 4096\n    publish final to \"docs/review.md\"\n    return final\n}\n",
+    "syntax": "OK",
+    "required_check": "OK",
+    "reason": "Valid, two infer and one create. Publish required."
+  }
+]

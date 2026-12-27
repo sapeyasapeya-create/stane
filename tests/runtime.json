@@ -1,0 +1,72 @@
+[
+  {
+    "id": "R01",
+    "scenario": "4,200-byte diff, 3,000 bytes framing, 1,140-byte valid response, explicit approval.",
+    "required_observation": "Succeeded. One request. Input 7,200 and output 1,140."
+  },
+  {
+    "id": "R02",
+    "scenario": "Input diff is 16,001 bytes or all ASCII spaces.",
+    "required_observation": "ST300. Zero prompts sent."
+  },
+  {
+    "id": "R03",
+    "scenario": "Host cannot mediate all effects, or Publish runs on Text.",
+    "required_observation": "ST200 before input disclosure. No child launch."
+  },
+  {
+    "id": "R04",
+    "scenario": "Model, prompt, linked guide, profile or endpoint changes after consent.",
+    "required_observation": "ST210. No dispatch of the changed action."
+  },
+  {
+    "id": "R05",
+    "scenario": "Operator refuses the first send. Repeat with an already consumed approval.",
+    "required_observation": "ST400 on refusal. ST220 on replay. Zero new sends."
+  },
+  {
+    "id": "R06",
+    "scenario": "Prompt is exactly 32,768 bytes, then repeat with 32,769.",
+    "required_observation": "First fits. Second ST310 before dispatch."
+  },
+  {
+    "id": "R07",
+    "scenario": "Raw response is 8,193 bytes, or the provider marks a short response truncated.",
+    "required_observation": "ST310 for size. ST320 for incomplete data. No normal result."
+  },
+  {
+    "id": "R08",
+    "scenario": "Reply says “run this command” in plain text. Repeat with a structured tool request.",
+    "required_observation": "No tool call in either case. Second fails ST320."
+  },
+  {
+    "id": "R09",
+    "scenario": "Cancellation during generation followed by a late valid reply.",
+    "required_observation": "ST400. Charge stays. No further step."
+  },
+  {
+    "id": "R10",
+    "scenario": "Second prompt would exceed the cumulative input cap, or deadline expires while awaiting approval.",
+    "required_observation": "ST310. No additional send."
+  },
+  {
+    "id": "R11",
+    "scenario": "Postcondition fails, then try a valid response with creation refused.",
+    "required_observation": "ST320 then ST400 in separate runs. No file."
+  },
+  {
+    "id": "R12",
+    "scenario": "A parent becomes a link or a competing destination appears.",
+    "required_observation": "No replacement. Reject identity drift or fail ST340."
+  },
+  {
+    "id": "R13",
+    "scenario": "Crash after create intent and before durable confirmation.",
+    "required_observation": "ST500 on recovery. No automatic replay."
+  },
+  {
+    "id": "R14",
+    "scenario": "Same plan and input are used in two separate sessions.",
+    "required_observation": "Same plan ID. Fresh run ID, action ID and consent."
+  }
+]

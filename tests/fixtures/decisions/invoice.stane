@@ -1,0 +1,39 @@
+stane "next"
+
+// Synthetic invoice routing. The result never moves money.
+type Invoice { reference: Text, amount: Int, verified: Bool }
+enum Decision { Approve, HumanReview, Reject }
+
+fn evaluate(invoice: Invoice) -> Decision {
+    if not invoice.verified or invoice.amount is at most 0 or invoice.reference is "" {
+        return Decision.Reject
+    }
+    if invoice.amount is above 5000 {
+        return Decision.HumanReview
+    }
+    return Decision.Approve
+}
+
+workflow Decide(invoice: Invoice) -> Decision {
+    return evaluate(invoice)
+}
+
+test "Unverified invoices are rejected" {
+    let invoice = new Invoice { reference: "INV-001", amount: 250, verified: false }
+    assert Decide(invoice) is Decision.Reject
+}
+
+test "A zero amount is invalid" {
+    let invoice = new Invoice { reference: "INV-002", amount: 0, verified: true }
+    assert Decide(invoice) is Decision.Reject
+}
+
+test "Exactly 5000 qualifies for approval" {
+    let invoice = new Invoice { reference: "INV-003", amount: 5000, verified: true }
+    assert Decide(invoice) is Decision.Approve
+}
+
+test "5001 needs a person" {
+    let invoice = new Invoice { reference: "INV-004", amount: 5001, verified: true }
+    assert Decide(invoice) is Decision.HumanReview
+}

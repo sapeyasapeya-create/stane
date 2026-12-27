@@ -1,0 +1,40 @@
+stane "next"
+
+// Only the job record crosses the tool boundary.
+type Build { ticket: Text, commit: Text, passed: Bool, openIssues: Int }
+type Assessment { ticket: Text, commit: Text, ready: Bool }
+type Verdict { approved: Bool }
+type Job { ticket: Text, commit: Text, target: Text }
+
+agent Engineer(b: Build) -> Assessment {
+    return new Assessment {
+        ticket: b.ticket, commit: b.commit,
+        ready: b.passed && b.openIssues == 0
+    }
+}
+
+agent Gatekeeper(a: Assessment) -> Verdict {
+    return new Verdict { approved: a.ready && a.commit != "" }
+}
+
+tool Queue(job: Job) -> Receipt = managed("builds/queue")
+    key ticket category target {
+    requires job.target == "staging"
+    requires job.commit != ""
+}
+
+workflow Stage(build: Build) -> Receipt {
+    policy BuildQueue
+    allow { Engineer.ask, Gatekeeper.ask, Queue }
+    budget { calls 3 input 4096 output 2048 }
+
+    let report = ask Engineer<Assessment>(build)
+    let verdict = ask Gatekeeper<Verdict>(report)
+    assert verdict.approved
+
+    let job = new Job {
+        ticket: build.ticket, commit: report.commit, target: "staging"
+    }
+    let receipt = perform Queue(job)
+    return receipt
+}

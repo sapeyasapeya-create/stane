@@ -1,0 +1,12 @@
+stane "next"
+module notices
+
+pub type Post { board: Text, message: Text }
+pub type Review { proposal: Post, approved: Option<Post> }
+pub enum Decision { Accept, Hold, Reject }
+
+test "the destination is part of the post" {
+    let staff = new Post { board: "staff", message: "Open at 9" }
+    let publicPost = new Post { board: "public", message: "Open at 9" }
+    assert staff != publicPost
+}

@@ -1,0 +1,28 @@
+stane "next"
+import finance::{MatchLedger}
+
+type Args { proposedPence: Int }
+type Facts { recordedPence: Int, duplicate: Bool }
+enum Reason { Duplicate, InvalidAmount, NeedsApproval }
+
+guard ReviewInvoice(request: Args) {
+    facts ledger: Facts from FinanceRegister
+    use MatchLedger
+    hold if not approved { reason NeedsApproval }
+    permit QueueReview on reviewQueue once expires 60s
+    audit DecisionRecord
+}
+
+scenario "One penny over the ledger" {
+    request new Args { proposedPence: 18451 }
+    facts new Facts { recordedPence: 18450, duplicate: false }
+    approved true
+    expect Reject(InvalidAmount)
+}
+
+scenario "A matching invoice" {
+    request new Args { proposedPence: 18450 }
+    facts new Facts { recordedPence: 18450, duplicate: false }
+    approved true
+    expect Apply(QueueReview)
+}

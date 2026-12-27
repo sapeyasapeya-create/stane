@@ -1,0 +1,1 @@
+new Invoice { reference: "INV-003", amount: 5000, verified: true }

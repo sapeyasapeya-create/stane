@@ -1,0 +1,37 @@
+stane "next"
+
+// A game club shares only aggregate results from closed member polls.
+type Poll { votes: Int, closed: Bool, includesNames: Bool }
+enum Decision { Withhold, SummaryOnly }
+
+fn eligible(poll: Poll) -> Bool {
+    return poll.closed && poll.votes >= 10 && !poll.includesNames
+}
+
+workflow Decide(poll: Poll) -> Decision {
+    if eligible(poll) {
+        return Decision.SummaryOnly
+    } else {
+        return Decision.Withhold
+    }
+}
+
+test "A closed poll with ten votes can share totals" {
+    let poll = new Poll { votes: 10, closed: true, includesNames: false }
+    assert Decide(poll) == Decision.SummaryOnly
+}
+
+test "Nine votes fall below the club minimum" {
+    let poll = new Poll { votes: 9, closed: true, includesNames: false }
+    assert Decide(poll) == Decision.Withhold
+}
+
+test "Names are withheld even for a large poll" {
+    let poll = new Poll { votes: 200, closed: true, includesNames: true }
+    assert Decide(poll) == Decision.Withhold
+}
+
+test "Voting must have ended" {
+    let poll = new Poll { votes: 30, closed: false, includesNames: false }
+    assert Decide(poll) == Decision.Withhold
+}

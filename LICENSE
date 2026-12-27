@@ -1,0 +1,19 @@
+Stane licensing
+
+SPDX-License-Identifier: MIT OR Apache-2.0
+
+You may use the original Stane source code, examples, tests, specification,
+guides and other documentation under either of these licences, at your
+choice.
+
+  MIT licence                         LICENSE-MIT
+  Apache License, Version 2.0         LICENSE-APACHE
+
+Unless a contribution explicitly says otherwise, contributions submitted
+for inclusion in these materials are offered under both licences so that
+recipients have the same choice.
+
+The Stane name, wordmark and Menhir logo are separate from this grant.
+This includes the wordmark and Menhir in the documentation artwork.
+This grant conveys no permission to present a derivative project as an
+official Stane release. Third-party material retains its own terms.

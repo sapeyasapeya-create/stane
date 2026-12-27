@@ -1,0 +1,4 @@
+[
+    new Line { quantity: 3, rate: 250, proposed: 750, verified: false },
+    new Line { quantity: 2, rate: 75, proposed: 151, verified: true }
+]

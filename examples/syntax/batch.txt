@@ -1,0 +1,4 @@
+new Request {
+    batch: new Batch { items: ["a", "b", "c"] },
+    cap: Some(2)
+}

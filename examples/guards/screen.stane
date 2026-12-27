@@ -1,0 +1,44 @@
+stane "next"
+
+// Synthetic equipment check. Only the private reader sees the instrument value.
+type Args { requested: Bool }
+type Facts { active: Bool, sensitive reading: Int }
+enum Reason { Inactive, NeedsApproval, OutsideRange }
+
+guard Screen(request: Args) {
+    facts evidence: Facts from Monitor
+    require active and requested else Reject(Inactive)
+    hold if not approved { reason NeedsApproval }
+
+    check reading within 100000000 to 200000000 once
+        for "Check the instrument before queuing a review"
+        else Hold(OutsideRange)
+
+    permit QueueReview on localQueue once expires 60s
+    audit DecisionRecord
+}
+
+// These tests use a simulated result. No number enters a Proposal.
+test "a pass allows one review" {
+    let proposal = new Proposal {
+        args: new Args { requested: true }, facts: new Facts { active: true },
+        approved: true, passed: true
+    }
+    assert Screen(proposal) is Decision.Apply(Operation.QueueReview)
+}
+
+test "both sides of the range give the same hold" {
+    let proposal = new Proposal {
+        args: new Args { requested: true }, facts: new Facts { active: true },
+        approved: true, passed: false
+    }
+    assert Screen(proposal) is Decision.Hold(Reason.OutsideRange)
+}
+
+test "passing the check does not supply approval" {
+    let proposal = new Proposal {
+        args: new Args { requested: true }, facts: new Facts { active: true },
+        approved: false, passed: true
+    }
+    assert Screen(proposal) is Decision.Hold(Reason.NeedsApproval)
+}

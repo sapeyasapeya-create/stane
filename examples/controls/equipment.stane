@@ -1,0 +1,41 @@
+stane "next"
+
+// A library laptop can be booked for up to 30 days.
+constraint LoanDays {
+    minimum 1
+    maximum 30
+}
+
+type Args { days: Int }
+type Facts { available: Bool, remainingDays: Int }
+enum Reason { InvalidDuration, AlreadyBooked, NeedsApproval }
+
+guard ReserveLaptop(request: Args) {
+    facts stock: Facts from EquipmentRegister
+    require days satisfies LoanDays else Reject(InvalidDuration)
+    require available and days is at most remainingDays else Hold(AlreadyBooked)
+    require approved else Hold(NeedsApproval)
+    permit Reserve on localQueue once expires 90s
+    audit DecisionRecord
+}
+
+scenario "Thirty days includes the last available day" {
+    request new Args { days: 30 }
+    facts new Facts { available: true, remainingDays: 30 }
+    approved true
+    expect Apply(Reserve)
+}
+
+scenario "Another booking starts tomorrow" {
+    request new Args { days: 7 }
+    facts new Facts { available: true, remainingDays: 1 }
+    approved true
+    expect Hold(AlreadyBooked)
+}
+
+scenario "Even an available laptop has a loan limit" {
+    request new Args { days: 31 }
+    facts new Facts { available: true, remainingDays: 60 }
+    approved true
+    expect Reject(InvalidDuration)
+}

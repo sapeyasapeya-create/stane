@@ -1,0 +1,16 @@
+stane "next"
+
+type Reservation { code: Text }
+type Queue { reservations: List<Reservation> }
+
+fn main(queue: Queue) -> Option<Text> {
+    match at(queue.reservations, 0) {
+        Some(first) => { return Some(first.code) }
+        None => { return None }
+    }
+}
+
+test "an empty queue has no next reservation" {
+    let empty: Option<Text> = None
+    assert main(new Queue { reservations: [] }) == empty
+}

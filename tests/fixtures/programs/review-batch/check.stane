@@ -1,0 +1,52 @@
+stane "next"
+
+// A model proposes a total. Recalculate each line from the approved rate.
+type Line { quantity: Int, rate: Int, proposed: Int, verified: Bool }
+enum Decision { Accept, Hold, Reject }
+
+fn evaluate(lines: List<Line>) -> Decision {
+    var count = 0
+    var needs_review = false
+
+    for line in lines limit 100 {
+        if line.quantity <= 0 || line.rate < 0 {
+            return Decision.Reject
+        }
+        if line.proposed != line.quantity * line.rate {
+            return Decision.Reject
+        }
+        // Continue checking the batch in case a later line is wrong.
+        if !line.verified {
+            set needs_review = true
+        }
+        set count = count + 1
+    }
+
+    if count == 0 {
+        return Decision.Reject
+    }
+    if needs_review {
+        return Decision.Hold
+    }
+    return Decision.Accept
+}
+
+test "the proposed amount matches the calculation" {
+    let item = new Line { quantity: 3, rate: 250, proposed: 750, verified: true }
+    assert evaluate([item]) == Decision.Accept
+}
+
+test "an empty batch cannot pass" {
+    assert evaluate([]) == Decision.Reject
+}
+
+test "an unverified line needs a person" {
+    let item = new Line { quantity: 3, rate: 250, proposed: 750, verified: false }
+    assert evaluate([item]) == Decision.Hold
+}
+
+test "a later discrepancy takes priority over an earlier hold" {
+    let first = new Line { quantity: 3, rate: 250, proposed: 750, verified: false }
+    let second = new Line { quantity: 2, rate: 75, proposed: 151, verified: true }
+    assert evaluate([first, second]) == Decision.Reject
+}

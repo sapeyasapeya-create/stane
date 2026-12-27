@@ -1,0 +1,19 @@
+stane "next"
+module finance
+
+// Pence. Only a register fact can supply recordedPence.
+pub constraint InvoiceAmount {
+    minimum 1
+    maximum 500000
+    must equal recordedPence
+}
+
+// Every application using this guard supplies its own authority.
+pub guard MatchLedger {
+    request { proposedPence: Int }
+    facts { recordedPence: Int, duplicate: Bool }
+
+    require not duplicate else Reject(Duplicate)
+    require proposedPence satisfies InvoiceAmount
+        else Reject(InvalidAmount)
+}

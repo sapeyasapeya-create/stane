@@ -1,0 +1,51 @@
+stane "next"
+
+// Two workflows share a record and a policy. Both create requests for human review.
+type Invoice { number: Text, pence: Int, matched: Bool, duplicate: Bool }
+type Finding { needsReview: Bool, reason: Text }
+type ReviewItem { number: Text, desk: Text, pence: Int }
+type Alert { number: Text, desk: Text, reason: Text }
+
+agent Reconciler(bill: Invoice) -> Finding {
+    return new Finding {
+        needsReview: !bill.matched && !bill.duplicate, reason: "unmatched"
+    }
+}
+
+tool SendToFinance(item: ReviewItem) -> Receipt = managed("accounts/review")
+    key number category desk {
+    requires item.pence > 0 && item.pence <= 500000
+    requires item.desk == "finance"
+}
+
+tool FlagDuplicate(alert: Alert) -> Receipt = managed("accounts/flag")
+    key number category desk {
+    requires alert.desk == "audit" && alert.reason == "duplicate"
+}
+
+workflow ReviewInvoice(bill: Invoice) -> Receipt {
+    policy InvoiceDesk
+    allow { Reconciler.ask, SendToFinance }
+    budget { calls 2 input 4096 output 1024 }
+
+    let assessment = ask Reconciler<Finding>(bill)
+    assert assessment.needsReview && assessment.reason == "unmatched"
+    let item = new ReviewItem {
+        number: bill.number, desk: "finance", pence: bill.pence
+    }
+    let receipt = perform SendToFinance(item)
+    return receipt
+}
+
+workflow Investigate(bill: Invoice) -> Receipt {
+    policy InvoiceDesk
+    allow { FlagDuplicate }
+    budget { calls 1 input 2048 output 128 }
+
+    assert bill.duplicate
+    let alert = new Alert {
+        number: bill.number, desk: "audit", reason: "duplicate"
+    }
+    let receipt = perform FlagDuplicate(alert)
+    return receipt
+}

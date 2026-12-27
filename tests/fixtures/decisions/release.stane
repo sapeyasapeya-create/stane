@@ -1,0 +1,57 @@
+stane "next"
+
+// Check a documentation build without deploying it.
+type Build { testsPassed: Bool, coverage: Int, brokenLinks: Int }
+enum Status { Hold, Pass }
+enum Decision { Block, Ready }
+
+fn inspect(build: Build) -> Status {
+    if !build.testsPassed || build.brokenLinks != 0 {
+        return Status.Hold
+    }
+    if build.coverage >= 90 && build.coverage <= 100 {
+        return Status.Pass
+    } else {
+        return Status.Hold
+    }
+}
+
+fn ready(status: Status) -> Bool {
+    match status {
+        Status.Hold => { return false }
+        Status.Pass => { return true }
+    }
+}
+
+workflow Decide(build: Build) -> Decision {
+    let status = inspect(build)
+    if ready(status) {
+        return Decision.Ready
+    }
+    return Decision.Block
+}
+
+test "Coverage of 90 passes a clean build" {
+    let build = new Build { testsPassed: true, coverage: 90, brokenLinks: 0 }
+    assert Decide(build) == Decision.Ready
+}
+
+test "Coverage of 89 is below the threshold" {
+    let build = new Build { testsPassed: true, coverage: 89, brokenLinks: 0 }
+    assert Decide(build) == Decision.Block
+}
+
+test "Perfect coverage cannot excuse a broken link" {
+    let build = new Build { testsPassed: true, coverage: 100, brokenLinks: 1 }
+    assert Decide(build) == Decision.Block
+}
+
+test "A failed test blocks release" {
+    let build = new Build { testsPassed: false, coverage: 100, brokenLinks: 0 }
+    assert Decide(build) == Decision.Block
+}
+
+test "Impossible percentages are refused" {
+    let build = new Build { testsPassed: true, coverage: 101, brokenLinks: 0 }
+    assert Decide(build) == Decision.Block
+}

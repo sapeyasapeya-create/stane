@@ -1,0 +1,45 @@
+program    = "stane" STR { useDecl } decl { decl } EOF ;
+useDecl    = "use" ID "from" STR ;
+decl       = record | function | task | model | agent | tool | test ;
+record     = "type" ID "{" field { "," field } "}" ;
+field      = ID ":" ty ;
+ty         = "Int" | "Bool" | "Text" | "List" "<" ty ">" | ID ;
+params     = "(" [ field { "," field } ] ")" ;
+function   = "fn" ID params "->" ty block ;
+model      = "model" ID "=" "local" "(" STR ")" ;
+agent      = "agent" ID "{" "model" ID [ "skill" STR ] "allow" "{" "infer" "}" "}" ;
+tool       = "tool" ID "(" field ")" "->" ty "=" "managed" "(" STR ")" ;
+task       = "task" ID params "->" ty "{"
+             "allow" rights [ "deny" rights ] budget
+             { "requires" expr } { "ensures" expr }
+             stmt { stmt } "}" ;
+rights     = "{" right { "," right } "}" ;
+right      = ID [ "." "ask" ] ;
+budget     = "budget" "{" "calls" UINT "time" DUR "input" UINT "output" UINT "}" ;
+test       = "test" STR block ;
+block      = "{" { stmt } "}" ;
+stmt       = bind | change | branch | loop | check | ret ;
+bind       = ( "let" | "var" ) ID [ ":" ty ] "=" init ;
+init       = ask | invoke | delegate | expr ;
+ask        = "ask" ID "<" ty ">" "(" expr ")" ;
+invoke     = "perform" ID "(" expr ")" ;
+delegate   = "run" ID args ;
+change     = "set" ID "=" expr ;
+branch     = "if" expr block [ "else" block ] ;
+loop       = "for" ID "in" expr "limit" UINT block ;
+check      = "assert" expr ;
+ret        = "return" expr ;
+expr       = andExpr { "||" andExpr } ;
+andExpr    = relation { "&&" relation } ;
+relation   = sum [ op sum ] ;
+op         = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+sum        = product { ( "+" | "-" ) product } ;
+product    = unary { ( "*" | "/" | "%" ) unary } ;
+unary      = ( "!" | "-" ) unary | postfix ;
+postfix    = atom { "." ID } ;
+atom       = STR | UINT | "true" | "false" | "result" | ID [ args ]
+           | "(" expr ")" | list | make ;
+args       = "(" [ expr { "," expr } ] ")" ;
+list       = "[" [ expr { "," expr } ] "]" ;
+make       = "new" ID "{" value { "," value } "}" ;
+value      = ID ":" expr ;

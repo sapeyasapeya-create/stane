@@ -1,0 +1,58 @@
+stane "next"
+
+// CI may prepare a private archive. Only a reviewer can approve its release.
+type Args { archiveHash: Text }
+type Facts { scanned: Bool, checksPassed: Bool, testedHash: Text }
+enum Reason { UnverifiedSource, FailedChecks, ChangedArchive, NeedsReview }
+
+guard ReviewSource(request: Args) {
+    facts evidence: Facts from BuildRegister
+    require scanned else Reject(UnverifiedSource)
+    require checksPassed else Reject(FailedChecks)
+    require nonempty(archiveHash) and archiveHash is testedHash else Reject(ChangedArchive)
+    require approved else Hold(NeedsReview)
+    permit ReleaseSource on releaseQueue once expires 60s
+    audit DecisionRecord
+}
+
+scenario "CI alone leaves a clean candidate on hold" {
+    request new Args { archiveHash: "candidate-a" }
+    facts new Facts { scanned: true, checksPassed: true, testedHash: "candidate-a" }
+    approved false
+    expect Hold(NeedsReview)
+}
+
+scenario "Approval cannot substitute for the source scan" {
+    request new Args { archiveHash: "candidate-a" }
+    facts new Facts { scanned: false, checksPassed: true, testedHash: "candidate-a" }
+    approved true
+    expect Reject(UnverifiedSource)
+}
+
+scenario "Approval cannot override failing tests" {
+    request new Args { archiveHash: "candidate-a" }
+    facts new Facts { scanned: true, checksPassed: false, testedHash: "candidate-a" }
+    approved true
+    expect Reject(FailedChecks)
+}
+
+scenario "Repacking after verification requires another review" {
+    request new Args { archiveHash: "candidate-b" }
+    facts new Facts { scanned: true, checksPassed: true, testedHash: "candidate-a" }
+    approved true
+    expect Reject(ChangedArchive)
+}
+
+scenario "An empty digest cannot stand in for an archive" {
+    request new Args { archiveHash: "" }
+    facts new Facts { scanned: true, checksPassed: true, testedHash: "" }
+    approved true
+    expect Reject(ChangedArchive)
+}
+
+scenario "A reviewer approved this exact synthetic candidate" {
+    request new Args { archiveHash: "candidate-a" }
+    facts new Facts { scanned: true, checksPassed: true, testedHash: "candidate-a" }
+    approved true
+    expect Apply(ReleaseSource)
+}

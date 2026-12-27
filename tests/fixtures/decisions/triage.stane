@@ -1,0 +1,47 @@
+stane "next"
+
+// Choose a queue for an issue. No ticket is created.
+type Issue { kind: Text, score: Int }
+enum Decision { Bugs, Questions, HumanReview, Reject }
+
+fn recognised(issue: Issue) -> Bool {
+    return issue.kind == "bug" || issue.kind == "question"
+}
+
+workflow Decide(issue: Issue) -> Decision {
+    if !recognised(issue) || issue.score < 0 || issue.score > 100 {
+        return Decision.Reject
+    }
+    if issue.score < 80 {
+        return Decision.HumanReview
+    }
+    if issue.kind == "bug" {
+        return Decision.Bugs
+    }
+    return Decision.Questions
+}
+
+test "A bug at 80 reaches the bugs queue" {
+    let issue = new Issue { kind: "bug", score: 80 }
+    assert Decide(issue) == Decision.Bugs
+}
+
+test "A valid score of 79 needs human review" {
+    let issue = new Issue { kind: "bug", score: 79 }
+    assert Decide(issue) == Decision.HumanReview
+}
+
+test "A confident question reaches the questions queue" {
+    let issue = new Issue { kind: "question", score: 100 }
+    assert Decide(issue) == Decision.Questions
+}
+
+test "An out of range score is rejected" {
+    let issue = new Issue { kind: "bug", score: 101 }
+    assert Decide(issue) == Decision.Reject
+}
+
+test "An unknown label cannot choose a queue" {
+    let issue = new Issue { kind: "other", score: 100 }
+    assert Decide(issue) == Decision.Reject
+}

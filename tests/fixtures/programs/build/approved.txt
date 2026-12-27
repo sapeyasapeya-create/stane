@@ -1,0 +1,4 @@
+// Synthetic operator decision. Only this revision is authorised.
+approve Stage Queue new Job {
+    ticket: "BUILD-0018", commit: "9f8dc2a", target: "staging"
+} review "staging"

@@ -1,0 +1,24 @@
+file       = "stane" STR agent { agent } task { task } EOF ;
+agent      = "agent" ID "{" "model" "local" "(" STR ")"
+             "skill" STR "allow" "{" rights "}"
+             [ "deny" "{" kinds "}" ] budget "}" ;
+rights     = right { "," right } ;
+right      = "infer" | "create" "(" STR ")" ;
+kinds      = kind { "," kind } ;
+kind       = "infer" | "create" ;
+budget     = "budget" "{" "calls" UINT "time" DUR
+             "input" UINT "output" UINT "}" ;
+task       = "task" ID "(" ID ":" "Text" ")" "->" "Text" "{"
+             "delegate" ID { "requires" expr }
+             step { step } { "ensures" expr }
+             [ "publish" ID "to" STR ] "return" ID "}" ;
+step       = "let" ID "=" "ask" "(" expr ")" ;
+expr       = andExpr { "||" andExpr } ;
+andExpr    = relation { "&&" relation } ;
+relation   = unary [ op unary ] ;
+op         = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+unary      = "!" unary | atom ;
+atom       = STR | UINT | "true" | "false" | ID
+           | "(" expr ")" | fun "(" args ")" ;
+fun        = "bytes" | "nonempty" | "contains" | "join" ;
+args       = expr { "," expr } ;

@@ -1,0 +1,1 @@
+new Shelf { copies: 4, reserved: 4, retired: false }

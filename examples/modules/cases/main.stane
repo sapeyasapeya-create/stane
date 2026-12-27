@@ -1,0 +1,26 @@
+stane "next"
+import closure::{Proposal, Approval, CaseFacts, CloseCase, Reason, Decision, decide}
+
+type Request { proposal: Proposal, facts: CaseFacts }
+
+fn main(r: Request) -> Decision {
+    return decide(r.proposal, r.facts)
+}
+
+test "acceptance describes only the reviewed target and version" {
+    let p = new Proposal { caseId: "CASE-0042", version: 7 }
+    let facts = new CaseFacts {
+        caseId: "CASE-0042", version: 7, open: true, unresolved: 0,
+        approval: Some(new Approval { caseId: "CASE-0042", version: 7 })
+    }
+    let answer = main(new Request { proposal: p, facts: facts })
+    assert answer == Decision.Accept(new CloseCase { caseId: "CASE-0042", expectedVersion: 7 })
+}
+
+test "a request with stale data returns the rejection reason" {
+    let p = new Proposal { caseId: "CASE-0042", version: 6 }
+    let facts = new CaseFacts {
+        caseId: "CASE-0042", version: 7, open: true, unresolved: 0, approval: None
+    }
+    assert main(new Request { proposal: p, facts: facts }) == Decision.Reject(Reason.StaleVersion)
+}

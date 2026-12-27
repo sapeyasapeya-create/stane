@@ -1,0 +1,7 @@
+new Request {
+    proposal: new Proposal { caseId: "CASE-0042", version: 7 },
+    facts: new CaseFacts {
+        caseId: "CASE-0042", version: 7, open: true, unresolved: 0,
+        approval: Some(new Approval { caseId: "CASE-0042", version: 7 })
+    }
+}

@@ -1,0 +1,20 @@
+// Draft Text profile. Supply an already approved text inventory.
+// This file cannot open a solution, execute a plug-in or query a service.
+stane "0.1"
+
+agent InventoryReviewer {
+    model local("granite3.3:2b")
+    skill "demo/solution-inventory"
+    allow { infer }
+    deny { create }
+    budget { calls 1 time 90s input 16384 output 2048 }
+}
+
+task ExplainInventory(inventory: Text) -> Text {
+    delegate InventoryReviewer
+    requires nonempty(inventory)
+    requires bytes(inventory) <= 4096
+    let summary = ask(join("Summarise only the listed connection references.\n", inventory))
+    ensures nonempty(summary)
+    return summary
+}

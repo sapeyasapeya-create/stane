@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 852" width="1400" height="852" role="img" aria-labelledby="title desc">
+<title id="title">Stane language roadmap</title>
+<desc id="desc">Milestones one through thirty-one cover rules, typed agents, evaluation, review and single-use authority. Seven proposals begin with domain types and units. Copilot Studio and paired Ollama trials are still pending.</desc>
+<defs>
+  <linearGradient id="sky" x2=".96" y2=".25"><stop stop-color="#0b111e"/><stop offset="1" stop-color="#21304a"/></linearGradient>
+  <linearGradient id="stone" x2=".35" y2="1"><stop stop-color="#c9d9ec"/><stop offset="1" stop-color="#596d8b"/></linearGradient>
+  <linearGradient id="slope" x2=".75" y2=".62"><stop stop-color="#314564"/><stop offset="1" stop-color="#152138"/></linearGradient>
+  <style>
+  text{font-family:'Segoe UI','Liberation Sans',Arial,sans-serif;fill:#f6f9ff}
+  .k,.id,.n{font-family:'Cascadia Mono',Consolas,'Liberation Mono',monospace;font-size:21px;font-weight:600;letter-spacing:1px}
+  .k{letter-spacing:3px}
+  .id{fill:#81e3d1}
+  .n{fill:#b9c9e2}
+  .h{font-size:29px;font-weight:600}
+  .s{font-size:23px;fill:#bbc9de}
+  .row{font-size:26px;fill:#edf3ff}
+  </style>
+</defs>
+<rect width="1400" height="852" fill="#0b1120"/>
+<rect width="1400" height="287" fill="url(#sky)"/>
+<g fill="#a6b7cf" opacity=".55">
+  <circle cx="607" cy="49" r="2"/><circle cx="738" cy="106" r="2"/><circle cx="1195" cy="40" r="2"/><circle cx="887" cy="73" r="2"/><circle cx="785" cy="34" r="2"/><circle cx="1160" cy="95" r="2"/><circle cx="1320" cy="40" r="2"/>
+</g>
+<path fill="#2b3b58" d="M0 211 126 157 238 195 318 179 459 205 687 141 747 153 912 104 1006 131 1109 84 1201 150 1400 53V287H0Z"/>
+<path fill="#405471" d="M576 211 817 135 864 115 930 156 1110 85 1160 146 1254 127 1400 70V287H576Z"/>
+<path fill="#6c83a1" d="m859 116 24 12 32 41-77-18-112 24ZM1110 85l-19 68-93-18ZM1400 54l-122 66-64 71 186-74Z"/>
+<path fill="url(#slope)" d="M0 224 89 206 169 218 334 180 480 214 650 170 750 172 960 114 1086 162 1213 157 1400 80V287H0Z"/>
+<path fill="#273c58" d="M486 239 644 171 743 183 954 115 880 220 1087 161 1182 242 1400 104V287H485Z"/>
+<path fill="#172339" d="M0 233 132 219 258 230 413 203 558 225 671 193 775 202 955 119 1039 174 1117 190 1254 130 1400 119V287H0Z"/>
+<path fill="#0b1120" d="M0 259 211 257 407 227 511 250 756 219 964 136 1121 206 1309 159 1400 164V301H0Z"/>
+<path fill="url(#stone)" opacity=".52" d="m958 125-38 47-81 12Zm6 11 66 65 93 7Z"/>
+<g transform="translate(921 24) scale(.115)">
+  <path fill="#cdd3df" d="M59 396 143 202 472 0 517 46 435 253Z"/>
+  <path fill="#fff" d="M435 253 517 46 547 544 121 435Z M62 451 547 544 34 750 69 583Z M547 544 585 877 461 877Z"/>
+  <path fill="#cdd3df" d="M547 544 461 877 0 877Z"/>
+</g>
+<text x="56" y="52" class="k" style="fill:#90e7d6">STANE  /  ROADMAP</text>
+<text x="53" y="123" font-size="53" font-weight="650">From rules to workflows</text>
+<path d="m59 241 181-26 204 12 227-41 285-52" stroke="#81e3d1" stroke-width="4" fill="none"/>
+<path d="M956 134 1117 166 1337 82" stroke="#edf3ff" stroke-width="3" stroke-dasharray="10 10" fill="none"/>
+<g fill="#81e3d1" stroke="#091020" stroke-width="4">
+  <circle cx="59" cy="241" r="9"/><circle cx="240" cy="215" r="9"/><circle cx="444" cy="227" r="9"/><circle cx="671" cy="186" r="9"/><circle cx="956" cy="134" r="12"/>
+</g>
+<circle cx="1337" cy="82" r="8" stroke="#fff" stroke-width="3" fill="#22314b"/>
+<g class="k"><text x="56" y="280">M01</text><text x="919" y="199">M31</text><text x="1347" y="54" text-anchor="end">M38</text></g>
+<path d="M55 364H1345 M748 315V753 M55 774H1345" stroke="#2c3950" stroke-width="2"/>
+<text x="55" y="340" class="k" style="fill:#81e3d1">IMPLEMENTED IN PREVIEW</text>
+<text x="794" y="340" class="k" style="fill:#bacbe6">PROPOSED</text>
+<text x="55" y="408" class="id">M01–07</text><text x="189" y="408" class="h">Language foundations</text>
+<text x="189" y="438" class="s">Typed decisions, tests and a local API</text>
+<text x="55" y="486" class="id">M08–16</text><text x="189" y="486" class="h">Agents and tools</text>
+<text x="189" y="516" class="s">Tasks, protected writes and recovery</text>
+<text x="55" y="564" class="id">M17–22</text><text x="189" y="564" class="h">Reusable controls</text>
+<text x="189" y="594" class="s">Guards, sensitive fields and scenarios</text>
+<text x="55" y="642" class="id">M23–28</text><text x="189" y="642" class="h">Review and evaluation</text>
+<text x="189" y="672" class="s">Delegation, diagnostics and the desktop app</text>
+<text x="55" y="720" class="id">M29–31</text><text x="189" y="720" class="h">Linked applications</text>
+<text x="189" y="750" class="s">Branching and single-use permits</text>
+<text x="794" y="409" class="n">M32</text><text x="886" y="409" class="row">Domain types and units</text>
+<text x="794" y="463" class="n">M33</text><text x="886" y="463" class="row">Generics and collections</text>
+<text x="794" y="517" class="n">M34</text><text x="886" y="517" class="row">Information flow</text>
+<text x="794" y="571" class="n">M35</text><text x="886" y="571" class="row">Standard library</text>
+<text x="794" y="625" class="n">M36</text><text x="886" y="625" class="row">Controlled concurrency</text>
+<text x="794" y="679" class="n">M37</text><text x="886" y="679" class="row">Generated tests</text>
+<text x="794" y="733" class="n">M38</text><text x="886" y="733" class="row">Packages</text>
+<circle cx="65" cy="814" r="7" fill="#f8c780"/>
+<text x="87" y="822" class="k" style="fill:#f8c780">STILL TO TEST</text>
+<text x="347" y="823" class="s">Live Copilot Studio integration and a comparison of two local Ollama models</text>
+</svg>

@@ -1,0 +1,1 @@
+new Invoice { number: "INV-00043", pence: 18450, matched: false, duplicate: true }

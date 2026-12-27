@@ -1,0 +1,26 @@
+stane "next"
+
+enum Problem { Unknown, OutsideRange }
+
+fn check(minutes: Option<Int>) -> Result<Int, Problem> {
+    match minutes {
+        None => { return Err(Problem.Unknown) }
+        Some(n) => {
+            if n < 1 || n > 60 { return Err(Problem.OutsideRange) }
+            return Ok(n)
+        }
+    }
+}
+
+agent Estimator(Text) -> Option<Int>
+
+task Estimate(description: Text) -> Result<Int, Problem> {
+    allow { Estimator.ask }
+    budget { calls 1 input 128 output 32 }
+    let minutes = ask Estimator<Option<Int>>(description)
+    return check(minutes)
+}
+
+mock Estimate("Reproduce a bug with no steps") {
+    Estimator => None
+}

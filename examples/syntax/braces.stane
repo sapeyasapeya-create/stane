@@ -1,0 +1,16 @@
+stane "next"
+
+// Check a quote in pence
+fn total(fees: List<Int>) -> Int {
+    var sum = 0
+    for fee in fees limit 100 {
+        assert fee >= 0
+        set sum = sum + fee
+    }
+    return sum
+}
+
+test "a penny too high" {
+    let due = total([750, 150])
+    assert due == 900 && due != 901
+}

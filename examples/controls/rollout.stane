@@ -1,0 +1,41 @@
+stane "next"
+
+constraint CanaryPercent {
+    minimum 1
+    maximum 10
+    must equal reviewedPercent
+}
+
+type Args { build: Text, percent: Int }
+type Facts { reviewedBuild: Text, reviewedPercent: Int, testsPassed: Bool }
+enum Reason { UnverifiedBuild, UnreviewedRollout, NeedsApproval }
+
+guard StageRelease(request: Args) {
+    facts release: Facts from ReleaseRegister
+    require testsPassed and nonempty(build) and build is reviewedBuild else Reject(UnverifiedBuild)
+    require percent satisfies CanaryPercent else Reject(UnreviewedRollout)
+    require approved else Hold(NeedsApproval)
+    permit StageCanary on localQueue once expires 30s
+    audit DecisionRecord
+}
+
+scenario "A reviewed five percent rollout" {
+    request new Args { build: "release-52", percent: 5 }
+    facts new Facts { reviewedBuild: "release-52", reviewedPercent: 5, testsPassed: true }
+    approved true
+    expect Apply(StageCanary)
+}
+
+scenario "A wider rollout is inside the cap but was never reviewed" {
+    request new Args { build: "release-52", percent: 9 }
+    facts new Facts { reviewedBuild: "release-52", reviewedPercent: 5, testsPassed: true }
+    approved true
+    expect Reject(UnreviewedRollout)
+}
+
+scenario "A failing build stays blocked even with approval" {
+    request new Args { build: "release-52", percent: 5 }
+    facts new Facts { reviewedBuild: "release-52", reviewedPercent: 5, testsPassed: false }
+    approved true
+    expect Reject(UnverifiedBuild)
+}

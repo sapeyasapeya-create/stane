@@ -1,0 +1,18 @@
+stane "0.1"
+
+agent Editor {
+    model local("granite3.3:2b")
+    skill "local/review"
+    allow { infer, create("docs/review.md") }
+    budget { calls 2 time 240s input 65536 output 16384 }
+}
+
+task WriteReview(diff: Text) -> Text {
+    delegate Editor
+    requires nonempty(diff)
+    let draft = ask(diff)
+    let final = ask(join("Summarise this review.\n", draft))
+    ensures nonempty(final) && bytes(final) <= 4096
+    publish final to "docs/review.md"
+    return final
+}

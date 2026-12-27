@@ -1,0 +1,35 @@
+stane "next"
+
+type Post { board: Text, message: Text }
+type Review { proposal: Post, approved: Option<Post> }
+enum Reason { WrongBoard, BlankMessage, MissingReview, ChangedPost }
+enum Decision { Accept, Hold(Reason), Reject(Reason) }
+
+fn main(review: Review) -> Decision {
+    if review.proposal.board != "staff" {
+        return Decision.Reject(Reason.WrongBoard)
+    }
+    if !nonempty(review.proposal.message) {
+        return Decision.Reject(Reason.BlankMessage)
+    }
+    match review.approved {
+        None => { return Decision.Hold(Reason.MissingReview) }
+        Some(post) => {
+            if post != review.proposal {
+                return Decision.Reject(Reason.ChangedPost)
+            }
+            return Decision.Accept
+        }
+    }
+}
+
+test "changing the message invalidates the review" {
+    let saved = new Post { board: "staff", message: "Open at 9" }
+    let edit = new Post { board: "staff", message: "Open at 8" }
+    let check = new Review { proposal: edit, approved: Some(saved) }
+    match main(check) {
+        Decision.Accept => { assert false }
+        Decision.Hold(pending) => { assert false }
+        Decision.Reject(reason) => { assert reason == Reason.ChangedPost }
+    }
+}

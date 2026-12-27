@@ -1,0 +1,11 @@
+program     = "stane" STR "policy" ID "{" header requirement { requirement } "}" EOF ;
+header      = "revision" UINT
+              "resource" "reference" "matches" STR
+              "read" ( "shared" | "exclusive" | "deny" )
+              "write" ( "exclusive" | "deny" )
+              "approval" "once"
+              "on" "unknown" "hold" ;
+requirement = "requires" ( selection | evidence ) ;
+selection   = field "==" STR { "||" field "==" STR } ;
+field       = "principal" | "operation" | "destination" | "category" ;
+evidence    = "review" "==" "category" [ "&&" "review" "==" STR ] ;

@@ -1,0 +1,40 @@
+stane "next"
+
+// A board game is available only if one copy remains unreserved.
+type Shelf { copies: Int, reserved: Int, retired: Bool }
+enum Decision { Available, Waitlist, Refuse }
+
+fn validCounts(shelf: Shelf) -> Bool {
+    return shelf.reserved >= 0 && shelf.reserved <= shelf.copies
+}
+
+workflow Decide(shelf: Shelf) -> Decision {
+    if shelf.retired || !validCounts(shelf) {
+        return Decision.Refuse
+    }
+    if shelf.reserved == shelf.copies {
+        return Decision.Waitlist
+    } else {
+        return Decision.Available
+    }
+}
+
+test "One remaining copy is available" {
+    let shelf = new Shelf { copies: 4, reserved: 3, retired: false }
+    assert Decide(shelf) == Decision.Available
+}
+
+test "Exactly enough reservations for every copy starts a waitlist" {
+    let shelf = new Shelf { copies: 4, reserved: 4, retired: false }
+    assert Decide(shelf) == Decision.Waitlist
+}
+
+test "More reservations than copies is a data error" {
+    let shelf = new Shelf { copies: 4, reserved: 5, retired: false }
+    assert Decide(shelf) == Decision.Refuse
+}
+
+test "A retired game cannot be borrowed" {
+    let shelf = new Shelf { copies: 1, reserved: 0, retired: true }
+    assert Decide(shelf) == Decision.Refuse
+}
